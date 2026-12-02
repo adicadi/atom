@@ -229,6 +229,8 @@ const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   // The DingTalk entry skill travels with the package; the plugin copies it beside the downloaded guides.
   '@deepseek-ai/dsh-dingtalk': ['skills'],
   '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice': ['runtime/assets.json'],
+  // CadCraft reads its pinned web-build archive record at run time and downloads the archive on first use.
+  '@deepseek-ai/dsh-cadcraft': ['runtime/asset.json'],
   // Node profile configuration and process bootstraps have separate bundles.
   '@deepseek-ai/dsh-ptc-runtime-node': ['lib/configuration.js', 'lib/process.js', 'lib/persistent-process.js'],
   // The Inspector owns a Worker and a mirrored frontend outside package export paths.

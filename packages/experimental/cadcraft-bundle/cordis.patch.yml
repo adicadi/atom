@@ -1,0 +1,5 @@
+- insert:
+    - id: cadcraft
+      name: '@deepseek-ai/dsh-cadcraft'
+      config:
+        dataRoot: !!js dshHomePath('cadcraft')

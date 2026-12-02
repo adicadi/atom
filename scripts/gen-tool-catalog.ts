@@ -34,6 +34,7 @@ import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
 import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
 import * as ToolSessionControl from '@deepseek-ai/dsh-tool-session-control'
 import * as ToolWorktree from '@deepseek-ai/dsh-experimental-tool-worktree'
+import CadcraftBridge from '@deepseek-ai/dsh-cadcraft'
 import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
 import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
 import UserQuestionService from '@deepseek-ai/dsh-user-questions'
@@ -736,6 +737,21 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
     note:
       'todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-cadcraft',
+    dir: 'cadcraft',
+    source: 'packages/experimental/cadcraft/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.fs', 'ctx.workingDirectory', 'a GUI CadCraft tab following the calling Session'],
+    writes: ['tool/call', 'the CadCraft drawing in the Session tab', 'DXF files in the working directory', 'tool/result'],
+    async mount(ctx) {
+      ctx.provide('webServer', { register: () => () => {} } as never)
+      ctx.provide('typert', {} as never)
+      await ctx.plugin(CadcraftBridge, {
+        dataRoot: resolve(root, 'node_modules', '.cache', 'gen-tool-catalog-cadcraft'), requestTimeoutMs: 60_000, maxDrawingBytes: 1024 * 1024,
+      })
+    },
+    note: 'Enabled through the CadCraft drafting bundle on Web and Desktop. Each call runs in the CadCraft tab of the calling Session, which the GUI opens on the first call; without a GUI showing the Session the call fails.',
   },
   {
     pkg: '@deepseek-ai/dsh-experimental-tool-worktree',

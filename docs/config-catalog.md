@@ -508,6 +508,29 @@ export type Config = LocalConfig
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-bash-sandbox -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-cadcraft -->
+<a id="deepseek-aidsh-cadcraft"></a>
+
+## `@deepseek-ai/dsh-cadcraft`
+
+- `inject`: `tools` · `webServer` · `fs` · `workingDirectory` · `typert`
+- `source`: [`packages/experimental/cadcraft/src/index.ts:30`](../packages/experimental/cadcraft/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration. */
+export interface Config {
+  /** Directory this plugin owns; the downloaded web build is unpacked under it. */
+  dataRoot: string
+  /** An already-unpacked CadCraft web build (the directory holding `index.html`); skips the download. */
+  webBuildDirectory?: string
+  /** How long one tool call waits for the tab to answer, in milliseconds; the first call includes CadCraft's startup. */
+  requestTimeoutMs: number
+  /** Largest drawing, in bytes, that `cadcraft_open` reads or `cadcraft_save` writes. */
+  maxDrawingBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-cadcraft -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-cli-account -->
 <a id="deepseek-aidsh-cli-account"></a>
 
@@ -6352,6 +6375,7 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@deepseek-ai/dsh-atomic-write` | — | [`packages/util/atomic-write/src/index.ts`](../packages/util/atomic-write/src/index.ts) |
 | `@deepseek-ai/dsh-base` | — | [`packages/bundle/base/src/index.ts`](../packages/bundle/base/src/index.ts) |
 | `@deepseek-ai/dsh-brand` | — | [`packages/util/brand/src/index.ts`](../packages/util/brand/src/index.ts) |
+| `@deepseek-ai/dsh-cadcraft-bundle` | — | [`packages/experimental/cadcraft-bundle/src/index.ts`](../packages/experimental/cadcraft-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-chunked-list` | — | [`packages/util/chunked-list/src/index.ts`](../packages/util/chunked-list/src/index.ts) |
 | `@deepseek-ai/dsh-client-store` | — | [`packages/client/store/src/index.ts`](../packages/client/store/src/index.ts) |
 | `@deepseek-ai/dsh-client-test-runtime` | — | [`packages/test-support/client-runtime/src/index.ts`](../packages/test-support/client-runtime/src/index.ts) |

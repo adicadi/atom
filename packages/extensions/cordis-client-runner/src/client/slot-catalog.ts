@@ -6275,6 +6275,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'client-ui-sidebar-right GuideBody',
       'client-ui-sidebar-terminal LazyTerminalBody',
       'client-ui-subagent SidebarChatTab',
+      'cadcraft CadcraftBody',
       'experimental-client-ui-forge ChangesTab',
       'client-ui-sidechat SidechatTab',
       'experimental-session-inspector SessionInspectorView',

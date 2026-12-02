@@ -574,6 +574,33 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'cadcraft',
+    summary: 'Relays CadCraft tool calls to the Session\'s newest CadCraft tab.',
+    description: 'Relays CadCraft tool calls to the Session\'s newest CadCraft tab. Each request goes to one tab only, is never resent, and fails when that tab disconnects, when the call is cancelled, or after `requestTimeoutMs`; a reply that arrives later is refused.',
+    methods: [
+      {
+        signature: 'async request(agent: Agent, method: string, params: JsonObject, signal: AbortSignal): Promise<JsonValue>',
+        description: 'Run one CadCraft control method in the newest CadCraft tab following the Agent\'s Session.',
+        parameters: [{ name: 'agent', description: 'the calling Agent.' }, { name: 'method', description: 'control method, or `host.open`.' }, { name: 'params', description: 'its parameters.' }, { name: 'signal', description: 'cancels the wait; CadCraft may already have run the call.' }],
+        returns: 'CadCraft\'s result.',
+        throws: ['ToolContextUnavailableError when no GUI shows the Session; CadcraftError when the tab fails, disconnects, or times out.'],
+      },
+      {
+        signature: '@Remote({ mode: \'stream\' }) async *follow(session: Session, signal: AbortSignal): AsyncIterable<CadcraftRequest>',
+        description: 'Stream the CadCraft requests of one Session to its tab. A newer stream for the same Session takes over new requests; requests already sent to this stream fail when it ends.',
+        parameters: [{ name: 'session', description: 'the Session whose tab follows.' }, { name: 'signal', description: 'ends the stream.' }],
+        returns: 'the requests, in dispatch order.',
+      },
+      {
+        signature: '@Remote // oxlint-disable-next-line typescript/require-await -- async keeps a refused reply a rejection, as Remote callers expect async resolve(session: Session, reply: CadcraftReply, signal: AbortSignal): Promise<void>',
+        description: 'Settle one pending request with the tab\'s reply.',
+        parameters: [{ name: 'session', description: 'the Session the request belongs to.' }, { name: 'reply', description: 'CadCraft\'s result or error for that request.' }, { name: 'signal', description: 'Remote cancellation.' }],
+        returns: 'when the waiting tool call has its answer.',
+        throws: ['RemoteError `cadcraft/unknown-request` when nothing in this Session waits for that request id.'],
+      },
+    ],
+  },
+  {
     key: 'claudeCodeMods',
     summary: 'The bridge service: loaded mods, their hooks, and the harness listeners that raise their events.',
     description: 'The bridge service: loaded mods, their hooks, and the harness listeners that raise their events. Mods join through ClaudeCodeMods.add, which defineMod calls when a mod plugin mounts. The Remote methods let a Client draw each session\'s band above the prompt and press its buttons.',
@@ -7317,6 +7344,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ButtonProps {\n    readonly label: string;\n    readonly hotkey?: string | undefined;\n    readonly disabled?: boolean | undefined;\n    readonly onPress?: (() => unknown) | undefined;\n}',
   },
   {
+    name: 'CadcraftReply',
+    declaration: 'export type CadcraftReply = {\n    readonly requestId: CadcraftRequestId;\n    readonly ok: true;\n    readonly result: JsonValue;\n} | {\n    readonly requestId: CadcraftRequestId;\n    readonly ok: false;\n    readonly error: string;\n};',
+  },
+  {
+    name: 'CadcraftRequest',
+    declaration: 'export interface CadcraftRequest {\n    readonly requestId: CadcraftRequestId;\n    readonly method: string;\n    readonly params: {\n        readonly [key: string]: JsonValue;\n    };\n    readonly timeoutMs: number;\n}',
+  },
+  {
+    name: 'CadcraftRequestId',
+    declaration: 'export type CadcraftRequestId = Branded<\'CadcraftRequestId\'>;',
+  },
+  {
     name: 'ChangeRequestActivity',
     declaration: 'export interface ChangeRequestActivity {\n    readonly items: readonly ChangeRequestActivityItem[];\n    readonly truncated: boolean;\n    readonly viewerCanComment: boolean;\n}',
   },
@@ -9191,6 +9230,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'JobView',
     declaration: 'export interface JobView {\n    readonly id: JobId;\n    readonly kind: string;\n    readonly label: string;\n    readonly owner?: SessionId;\n    readonly outputLimitBytes?: number;\n    readonly status: JobStatus;\n    readonly progress?: string;\n    readonly detail?: string;\n    readonly exitCode?: number;\n    readonly startedAt: number;\n    readonly finishedAt?: number;\n    readonly output: {\n        readonly total: number;\n        readonly earliest: number;\n        readonly spillPaths?: readonly string[];\n    };\n}',
+  },
+  {
+    name: 'JsonObject',
+    declaration: 'export type JsonObject = {\n    [key: string]: JsonValue;\n};',
   },
   {
     name: 'JsonSchemaNode',

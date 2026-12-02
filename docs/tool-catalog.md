@@ -49,6 +49,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-jobs` | `job_kill`, `job_list`, `job_output` | `ctx.tools`, `ctx.jobs`, `ctx.systemPrompt` | `tool/call`, `tool/result`, `user/message via agent.inject() for background completion notices` | - | The kind-agnostic background-job controller: background bash commands and PTY sends are read, listed, and killed through the same three tools. Loading the plugin attaches the controller that arms producers' `ctx.jobs.start()`. |
 | `@deepseek-ai/dsh-tool-agent-team` | `team_task_create`, `team_task_get`, `team_task_list`, `team_task_update` | `ctx.tools`, `ctx.systemPrompt`, `ctx.agentTeams`, `ctx.subagents`, `an exact live Team member Agent` | `tool/call`, `team/task`, `tool/result` | - | Four task-board tools share the subagent tree’s root Session. Enabling Team mode on the root Session adds task-board guidance alongside standard subagent delegation and control tools. Standard subagent controls provide required identity independently of Team mode; their result report instruction appears only while Team mode is off. |
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`, `owning Agent session` | `tool/call`, `todo/write`, `tool/result` | - | todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task. |
+| `@deepseek-ai/dsh-cadcraft` | `cadcraft_cancel`, `cadcraft_command_line`, `cadcraft_execute`, `cadcraft_find_text`, `cadcraft_inspect_drawing`, `cadcraft_list_commands`, `cadcraft_new_drawing`, `cadcraft_open`, `cadcraft_query_entities`, `cadcraft_render`, `cadcraft_save`, `cadcraft_screenshot`, `cadcraft_script`, `cadcraft_ui_click`, `cadcraft_ui_inspect` | `ctx.tools`, `ctx.fs`, `ctx.workingDirectory`, `a GUI CadCraft tab following the calling Session` | `tool/call`, `the CadCraft drawing in the Session tab`, `DXF files in the working directory`, `tool/result` | - | Enabled through the CadCraft drafting bundle on Web and Desktop. Each call runs in the CadCraft tab of the calling Session, which the GUI opens on the first call; without a GUI showing the Session the call fails. |
 | `@deepseek-ai/dsh-experimental-tool-worktree` | `enter_worktree`, `exit_worktree` | `ctx.tools`, `ctx.worktrees`, `a calling Agent` | `tool/call`, `Git branch and checkout`, `workspace-root/change`, `tool/result` | - | Enabled through the Change requests & worktrees bundle on Web and Desktop; other profiles can select the standalone bundle. `enter_worktree` moves the Session into the worktree a name selects in the pool of the checkout it works in, creating a new branch and checkout from a pinned local commit under existing write permissions when none has that name. `exit_worktree` returns the Session to the checkout it came from; the branch and checkout remain. |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
@@ -2911,6 +2912,377 @@ Record and update a task list to plan multi-step work and show progress; skip it
 Source: [`packages/todo/tool-todo/src/index.ts`](../packages/todo/tool-todo/src/index.ts)
 
 todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task.
+
+<a id="deepseek-aidsh-cadcraft"></a>
+
+## `@deepseek-ai/dsh-cadcraft`
+
+### `cadcraft_cancel`
+
+Press Escape: cancel the running command (or clear the selection).
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_command_line`
+
+Type one line at the CADCraft command line, exactly as a user would at an AutoCAD-style prompt. Starts commands by name or alias (LINE, L, CIRCLE, C, PLINE, RECTANG, MOVE, TRIM, OFFSET, ZOOM…) and answers the active prompt: points `x,y`, relative `@dx,dy`, polar `@dist<angle`, distances, keywords (e.g. `c` for Close), empty text = Enter. Spaces act as Enter, so `circle 0,0 5` works in one call. Returns the new prompt and command-line output, and `error` when the line was refused.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "text"
+  ]
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_execute`
+
+Run any command with JSON parameters (no prompts or dialogs). Use cadcraft_list_commands to find ids and parameter docs. Examples: line {points:[[0,0],[10,0]]}, circle {center:[0,0], radius:5}, layer.new {name:"Walls", color:"red", current:true}, move {handles:["10A"], delta:[5,0]}, zoom {mode:"extents"}.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "command": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "command"
+  ]
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_find_text`
+
+Read the drawing's texts: TEXT, MTEXT (formatting removed), block attributes and multileaders, each with its text, insertion point `at`, height, rotation, style, layer and handle. Filter by `contains` (any case; `query` is the same filter), `layer` and/or `window` [[x0,y0],[x1,y1]] around the insertion points; page with offset and limit (default 200). Use it to find room names, sheet titles and notes without reading all the geometry.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "contains": {
+      "type": "string"
+    },
+    "query": {
+      "type": "string"
+    },
+    "layer": {
+      "type": "string"
+    },
+    "window": {
+      "type": "array",
+      "description": "Two corners [[x0,y0],[x1,y1]] in drawing units.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "limit": {
+      "type": "integer"
+    },
+    "offset": {
+      "type": "integer"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_inspect_drawing`
+
+Summary of the active drawing: entity counts, extents, layers, styles, blocks, layouts, selection, undo history and (optionally) entities with handles and geometry.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "entities": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_list_commands`
+
+List commands with ids, labels, menu paths, aliases and parameter docs. Optional filter: a substring of the command id, label or an alias.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "filter": {
+      "type": "string"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_new_drawing`
+
+Create a new drawing (imperial by default, or metric).
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "metric": {
+      "type": "boolean"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_open`
+
+Open a DXF drawing from the workspace in CADCraft, as File › Open does. `path` is relative to the working directory.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
+  ]
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_query_entities`
+
+Entities filtered by type (Line, Circle, Polyline…), layer, current selection (selected:true; active space only) and/or a window [[x0,y0],[x1,y1]] (objects whose geometry is inside or crosses it; crossing:false = entirely inside). xdata:true adds each entity's extended data {APP: [[code, value], …]}; an application name (or a list of names) keeps only the entities carrying that application's data and shows it. Returns count (all matches), returned (this page) and entities; page with offset and limit (default 500).
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string"
+    },
+    "layer": {
+      "type": "string"
+    },
+    "selected": {
+      "type": "boolean"
+    },
+    "window": {
+      "type": "array",
+      "description": "Two corners [[x0,y0],[x1,y1]] in drawing units.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "crossing": {
+      "type": "boolean"
+    },
+    "xdata": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "limit": {
+      "type": "integer"
+    },
+    "offset": {
+      "type": "integer"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_render`
+
+Render the active drawing to a PNG and return it as an image: fitted to the extents by default, or just the area `window` [[x0,y0],[x1,y1]] (drawing units), e.g. one sheet or one room of a large drawing. With a window and no size the image is 1600 px wide with the window's shape. `background`: "dark" (the canvas; the default without a plot style), "white" (the default with one, as a plot prints on paper), "paper" or "#rrggbb"; colour 7 is drawn white on a dark background and black on a light one, as on a plot. `plot_style`: a plot style table, e.g. "monochrome.ctb" (every colour black, as most plots) or "grayscale.ctb", which make light colours readable on white; "none" (or "") draws every object with its own properties. An unknown background or plot style is refused. Needs a model that reads images; otherwise use cadcraft_inspect_drawing or cadcraft_query_entities.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "width": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "integer"
+    },
+    "fit": {
+      "type": "boolean"
+    },
+    "window": {
+      "type": "array",
+      "description": "Two corners [[x0,y0],[x1,y1]] in drawing units.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "background": {
+      "type": "string",
+      "description": "\"dark\" (default without plot_style), \"white\" (default with one), \"paper\" or \"#rrggbb\""
+    },
+    "plot_style": {
+      "type": "string",
+      "description": "a plot style table: monochrome.ctb, grayscale.ctb, default.ctb, default.stb, monochrome.stb, or one the drawing holds; \"none\" or \"\" for the objects' own properties"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_save`
+
+Save the active drawing as DXF to a workspace path (relative to the working directory), replacing any file there.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
+  ]
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_screenshot`
+
+Screenshot the CADCraft window (PNG), as the user sees it. Needs a model that reads images.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_script`
+
+Run a multi-line script (like an AutoCAD .scr file): one or more inputs per line, blank line = Enter.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "text"
+  ]
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_ui_click`
+
+Click in the drawing area at world coordinates (or screen with space:"screen"). Right button = Enter.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "x": {
+      "type": "number"
+    },
+    "y": {
+      "type": "number"
+    },
+    "space": {
+      "type": "string"
+    },
+    "button": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "x",
+    "y"
+  ]
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+### `cadcraft_ui_inspect`
+
+UI state: panels, canvas rect, view, cursor and snap, performance.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
+
+Enabled through the CadCraft drafting bundle on Web and Desktop. Each call runs in the CadCraft tab of the calling Session, which the GUI opens on the first call; without a GUI showing the Session the call fails.
 
 <a id="deepseek-aidsh-experimental-tool-worktree"></a>
 
