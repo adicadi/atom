@@ -36,4 +36,11 @@ Immediately after saving the 2D DXF, build the matching 3D solid in SolidCraft (
      -d '{"source":"atom","tool":"solidcraft","cad_file_path":"<name>.sc"}'
    ```
    (Include `pipe_od_mm`, `nominal_wall_mm`, `die_mandrel_gap_mm`, and `vacuum_sizing_sleeve_id_mm` when modeling HDPE pipe/tooling orders.)
+   For a **flat plate part** (bracket, flange plate, gasket), send the plate handoff instead. The bridge reads the saved DXF and the AtomLine 3D tab gets a **Part** view that extrudes the plate with its slots and holes:
+   ```sh
+   curl -s -X POST http://127.0.0.1:8765/passport/cad \
+     -H 'Content-Type: application/json' \
+     -d '{"source":"atom","tool":"solidcraft","part_type":"plate","name":"<name>","dxf_path":"<absolute path to <name>.dxf>","cad_file_path":"<name>.sc","thickness_mm":3}'
+   ```
+   `dxf_path` must be absolute. The DXF needs the outer shape and any cut-outs as closed polylines on layer `Outline` and round holes as circles on layer `Holes`. The pipe ISO checks are skipped for plates.
 3. In your final response, report the saved `.dxf` path, saved `.sc` path, verified 3D dimensions/volume, and confirm that AtomLine 3D is active.

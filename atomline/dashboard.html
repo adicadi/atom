@@ -684,6 +684,7 @@
               <button type="button" class="seg-btn" data-cam="extruder">Extruder</button>
               <button type="button" class="seg-btn" data-cam="gauge">Gauge</button>
               <button type="button" class="seg-btn" data-cam="robot">Sorting cell</button>
+              <button type="button" class="seg-btn" data-cam="part" id="partBtn" hidden>Part</button>
             </div>
             <div class="action-row">
               <button type="button" id="pcToggle" class="btn btn-sm" aria-pressed="true">3D point cloud: On</button>
@@ -691,6 +692,7 @@
             </div>
           </div>
 
+          <div id="partInfo" class="mono-note" hidden></div>
           <div class="stage-box">
             <canvas id="factoryCanvas" aria-label="Interactive 3D view of the HDPE pipe extrusion line and sorting robot"></canvas>
             <div id="viewportFallback" class="stage-fallback">
@@ -1058,6 +1060,7 @@
         extruder: { pos: new THREE.Vector3(-6.2, 3.0, 5.2), target: new THREE.Vector3(-4.8, 1.3, 0) },
         gauge:    { pos: new THREE.Vector3(0.2, 2.4, 4.3),  target: new THREE.Vector3(0.0, 1.25, 0) },
         robot:    { pos: new THREE.Vector3(6.2, 3.5, 5.5),  target: new THREE.Vector3(4.5, 1.1, 0.2) },
+        part:     { pos: new THREE.Vector3(0.9, 3.0, 7.7),  target: new THREE.Vector3(0.0, 0.55, 4.2) },
       };
       let camTargetPos = presets.overview.pos.clone();
       let camLookAt = presets.overview.target.clone();
@@ -1345,6 +1348,70 @@
 
       let lastTime = performance.now();
       let robotSwing = 0;
+
+      // Part view: plate geometry from the Material Passport (CAD stage), 1 unit = 100 mm.
+      const partGroup = new THREE.Group();
+      partGroup.position.set(0, 0, 4.2);
+      partGroup.visible = false;
+      scene.add(partGroup);
+      const partPedestal = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.45, 1.4), chassisMat);
+      partPedestal.position.set(0, 0.225, 0);
+      partPedestal.castShadow = true;
+      partPedestal.receiveShadow = true;
+      partGroup.add(partPedestal);
+      const partMat = new THREE.MeshStandardMaterial({ color: 0x8f9aab, roughness: 0.38, metalness: 0.7 });
+      const partEdgeMat = new THREE.LineBasicMaterial({ color: 0x1f2937 });
+      let partMesh = null;
+      let partKey = '';
+      const partBtn = document.getElementById('partBtn');
+      const partInfo = document.getElementById('partInfo');
+
+      function buildPart(part) {
+        if (partMesh) {
+          partGroup.remove(partMesh);
+          partMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+        }
+        const k = 0.01;
+        const [x0, y0, x1, y1] = part.bbox_mm;
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const pt = (p) => new THREE.Vector2((p[0] - cx) * k, (p[1] - cy) * k);
+        const shape = new THREE.Shape(part.outline.map(pt));
+        for (const loop of part.cutouts) shape.holes.push(new THREE.Path(loop.map(pt)));
+        for (const h of part.holes) {
+          const hole = new THREE.Path();
+          hole.absarc((h.cx - cx) * k, (h.cy - cy) * k, h.r * k, 0, Math.PI * 2, true);
+          shape.holes.push(hole);
+        }
+        const geom = new THREE.ExtrudeGeometry(shape, { depth: part.thickness_mm * k, bevelEnabled: false, curveSegments: 24 });
+        const body = new THREE.Mesh(geom, partMat);
+        body.castShadow = true;
+        body.receiveShadow = true;
+        body.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 30), partEdgeMat));
+        partMesh = new THREE.Group();
+        partMesh.add(body);
+        // Lay the plate flat on the pedestal: shape +z (extrusion) becomes up.
+        partMesh.rotation.x = -Math.PI / 2;
+        partMesh.position.y = 0.45;
+        partGroup.add(partMesh);
+      }
+
+      function syncPart() {
+        const cad = window.__ATOMLINE_STATE__.passport?.stages?.cad?.data;
+        const part = cad?.part;
+        partGroup.visible = Boolean(part);
+        partBtn.hidden = !part;
+        partInfo.hidden = !part;
+        if (!part) { partKey = ''; return; }
+        const key = `${part.name}|${part.volume_mm3}|${part.thickness_mm}`;
+        if (key === partKey) return;
+        const isNew = partKey !== key;
+        partKey = key;
+        buildPart(part);
+        const [x0, y0, x1, y1] = part.bbox_mm;
+        partInfo.textContent = `Part ${part.name}: ${(x1 - x0).toFixed(0)} x ${(y1 - y0).toFixed(0)} x ${part.thickness_mm} mm plate, ${part.holes.length} holes, ${part.cutouts.length} cut-outs, volume ${part.volume_mm3.toFixed(0)} mm3 (from ${part.source_dxf})`;
+        if (isNew) partBtn.click();
+      }
+      setInterval(syncPart, 1000);
 
       function animate(now) {
         requestAnimationFrame(animate);
