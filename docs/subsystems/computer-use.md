@@ -56,6 +56,48 @@ The [decision record](../../.agents/notes/implemented/architecture/2026-09-12-co
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxcadcraft--cadcraftbridge"></a>
+
+### `ctx.cadcraft` — `CadcraftBridge`
+
+Relays CadCraft tool calls to the Session's newest CadCraft tab. Each request goes to one tab only, is never resent, and fails when that tab disconnects, when the call is cancelled, or after `requestTimeoutMs`; a reply that arrives later is refused.
+
+```ts cordis-catalog
+/**
+ * Run one CadCraft control method in the newest CadCraft tab following the Agent's Session.
+ * @param agent - the calling Agent.
+ * @param method - control method, or `host.open`.
+ * @param params - its parameters.
+ * @param signal - cancels the wait; CadCraft may already have run the call.
+ * @returns CadCraft's result.
+ * @throws ToolContextUnavailableError when no GUI shows the Session; CadcraftError when the tab fails, disconnects, or times out.
+ */
+async request(agent: Agent, method: string, params: JsonObject, signal: AbortSignal): Promise<JsonValue>
+
+/**
+ * Stream the CadCraft requests of one Session to its tab. A newer stream for the same Session takes
+ * over new requests; requests already sent to this stream fail when it ends.
+ * @param session - the Session whose tab follows.
+ * @param signal - ends the stream.
+ * @returns the requests, in dispatch order.
+ */
+@Remote({ mode: 'stream' }) async *follow(session: Session, signal: AbortSignal): AsyncIterable<CadcraftRequest>
+
+/**
+ * Settle one pending request with the tab's reply.
+ * @param session - the Session the request belongs to.
+ * @param reply - CadCraft's result or error for that request.
+ * @param signal - Remote cancellation.
+ * @returns when the waiting tool call has its answer.
+ * @throws RemoteError `cadcraft/unknown-request` when nothing in this Session waits for that request id.
+ */
+@Remote // oxlint-disable-next-line typescript/require-await -- async keeps a refused reply a rejection, as Remote callers expect async resolve(session: Session, reply: CadcraftReply, signal: AbortSignal): Promise<void>
+```
+
+Types: [Agent](core.md) · [Session](session.md)
+
+Source: [`packages/experimental/cadcraft/src/index.ts`](../../packages/experimental/cadcraft/src/index.ts)
+
 <a id="ctxcomputeruse--computeruseregistry"></a>
 
 ### `ctx.computerUse` — `ComputerUseRegistry`

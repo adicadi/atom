@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "CadCraft 製図",
+    "description": "サイドバーのタブで CadCraft（AutoCAD 風の 2D 製図アプリ）を開き、エージェントが DXF 図面を作成・編集・レンダリング・保存する様子をその場で確認できます。CadCraft の Web 版（約 18 MB）は初回使用時にダウンロードされます。"
+  }
+}

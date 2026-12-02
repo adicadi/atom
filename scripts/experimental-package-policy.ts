@@ -11,6 +11,8 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/environment': '@deepseek-ai/dsh-environment',
   'packages/experimental/environment-ssh': '@deepseek-ai/dsh-environment-ssh',
   'packages/experimental/cua': '@deepseek-ai/dsh-cua',
+  'packages/experimental/cadcraft': '@deepseek-ai/dsh-cadcraft',
+  'packages/experimental/cadcraft-bundle': '@deepseek-ai/dsh-cadcraft-bundle',
   'packages/experimental/cua-bundle': '@deepseek-ai/dsh-cua-bundle',
   'packages/experimental/cua-macos': '@deepseek-ai/dsh-cua-macos',
   'packages/experimental/cua-mcp': '@deepseek-ai/dsh-cua-mcp',

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Dibujo con CadCraft",
+    "description": "Abre CadCraft, una aplicación de dibujo 2D al estilo de AutoCAD, en una pestaña lateral y deja que el agente dibuje, edite, renderice y guarde planos DXF mientras lo ves. La versión web de CadCraft (unos 18 MB) se descarga en el primer uso."
+  }
+}
