@@ -25,8 +25,14 @@ All stages share one **Material Passport** at `GET http://127.0.0.1:8765/passpor
 curl -s http://127.0.0.1:8765/passport
 ```
 
-### Stage 1 & 2 — Research & CAD (Placeholders)
+### Stage 1 & 2 — Research & CAD (SolidCraft 3D / CadCraft 2D)
 - Read `stages.research` and `stages.cad` from `/passport` (or run `python3 /Users/adicadi/Aditya/Projects/deepseek-harness/atomline/pipe_engineering.py --od 110 --pressure 16 --life 50 --cost-reduction 10` for custom orders).
+- After modeling the HDPE pipe / die / mandrel / vacuum sizing sleeve in **SolidCraft 3D** (or **CadCraft 2D**), link the CAD model directly into the Material Passport & live 3D factory (this also runs Stage 3 Design Check automatically and returns `retry` feedback if any dimension is out of ISO tolerance):
+```sh
+curl -s -X POST http://127.0.0.1:8765/passport/cad \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"atom","tool":"solidcraft","cad_file_path":"pipe_110mm_sdr11.step","pipe_od_mm":110,"nominal_wall_mm":10.0,"die_mandrel_gap_mm":11.5,"vacuum_sizing_sleeve_id_mm":112.86}'
+```
 - To start a new order passport:
 ```sh
 curl -s -X POST http://127.0.0.1:8765/passport/reset \

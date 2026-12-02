@@ -141,6 +141,84 @@ def save_passport(passport: dict[str, Any]) -> None:
     PASSPORT_PATH.write_text(json.dumps(passport, indent=2) + "\n", encoding="utf-8")
 
 
+def submit_cad_design(passport: dict[str, Any], cad_payload: dict[str, Any]) -> dict[str, Any]:
+    """Attach real SolidCraft 3D / CadCraft 2D dimensions to the passport and run Design Check."""
+    order_cfg = passport["order"]
+    od_mm = float(cad_payload.get("pipe_od_mm", order_cfg.get("outer_diameter_mm", 110.0)))
+    pressure_bar = float(cad_payload.get("pressure_bar", order_cfg.get("pressure_bar", 16.0)))
+    order_cfg["outer_diameter_mm"] = od_mm
+    order_cfg["pressure_bar"] = pressure_bar
+    if "order_id" in cad_payload:
+        order_cfg["order_id"] = str(cad_payload["order_id"])
+
+    calc = calculate_pipe_design(
+        PipeOrder(
+            outer_diameter_mm=od_mm,
+            pressure_bar=pressure_bar,
+            design_life_years=int(order_cfg.get("design_life_years", 50)),
+            target_cost_reduction_pct=float(order_cfg.get("target_cost_reduction_pct", 10.0)),
+        )
+    )
+    expected_wall = float(calc["design"]["nominal_wall_mm"])
+    expected_gap = float(calc["cad_tooling"]["die_mandrel_gap_mm"])
+    expected_sleeve = float(calc["cad_tooling"]["vacuum_sizing_sleeve_id_mm"])
+
+    wall_mm = float(cad_payload.get("nominal_wall_mm", expected_wall))
+    gap_mm = float(cad_payload.get("die_mandrel_gap_mm", expected_gap))
+    sleeve_mm = float(cad_payload.get("vacuum_sizing_sleeve_id_mm", expected_sleeve))
+    tool_name = str(cad_payload.get("tool", "solidcraft"))
+
+    checks = [
+        {
+            "item": f"ISO 4065 min wall & SDR {calc['design']['sdr']}",
+            "passed": wall_mm >= expected_wall - 0.05,
+            "detail": f"CAD {wall_mm:.2f} mm vs ISO min {expected_wall:.2f} mm",
+        },
+        {
+            "item": "Die/mandrel draw-down gap",
+            "passed": abs(gap_mm - expected_gap) <= 0.6,
+            "detail": f"CAD {gap_mm:.2f} mm vs expected {expected_gap:.2f} mm",
+        },
+        {
+            "item": "Vacuum sleeve thermal shrinkage",
+            "passed": sleeve_mm >= od_mm * 1.018,
+            "detail": f"CAD {sleeve_mm:.2f} mm vs expected {expected_sleeve:.2f} mm (+{calc['cad_tooling']['shrinkage_compensation_pct']}%)",
+        },
+    ]
+    all_passed = all(c["passed"] for c in checks)
+    prev_retries = int(passport["stages"]["design_check"].get("retries", 0))
+
+    passport["stages"]["cad"] = {
+        "status": "done",
+        "owner": tool_name,
+        "placeholder": False,
+        "data": {
+            "tool": tool_name,
+            "cad_file_path": str(cad_payload.get("cad_file_path", cad_payload.get("dxf_path", "model.step"))),
+            "pipe_od_mm": od_mm,
+            "nominal_wall_mm": wall_mm,
+            "die_outer_diameter_mm": float(cad_payload.get("die_outer_diameter_mm", calc["cad_tooling"]["die_outer_diameter_mm"])),
+            "mandrel_diameter_mm": float(cad_payload.get("mandrel_diameter_mm", calc["cad_tooling"]["mandrel_diameter_mm"])),
+            "die_mandrel_gap_mm": gap_mm,
+            "vacuum_sizing_sleeve_id_mm": sleeve_mm,
+            "bom": cad_payload.get("bom", passport["stages"]["cad"]["data"].get("bom", [])),
+        },
+    }
+    passport["stages"]["design_check"] = {
+        "status": "done" if all_passed else "retry",
+        "gate": "Gate 1 (Design Engineer)",
+        "approved_by": None,
+        "retries": prev_retries if all_passed else prev_retries + 1,
+        "data": {
+            "passed": all_passed,
+            "checks": checks,
+            "feedback": None if all_passed else "; ".join(c["detail"] for c in checks if not c["passed"]),
+        },
+    }
+    save_passport(passport)
+    return passport
+
+
 def approve_gate1(passport: dict[str, Any], approver: str = "Design Engineer") -> dict[str, Any]:
     dc = passport["stages"]["design_check"]
     dc["status"] = "approved"

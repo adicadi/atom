@@ -1,5 +1,8 @@
-/** The SolidCraft tab body: one same-origin SolidCraft iframe in its editing embed, kept mounted across tab and Session switches. */
-import { useEffect, useRef, type ReactNode } from 'react'
+/**
+ * The SolidCraft tab body: keeps the same-origin SolidCraft 3D iframe mounted across switches
+ * and offers a live AtomLine 3D Factory view that activates automatically once CAD finishes.
+ */
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from './locales.ts'
@@ -7,6 +10,9 @@ import css from './SolidcraftBody.module.css'
 
 /** Relative URL of the SolidCraft app the Host serves; `embed=editor` keeps designs with this page, not the browser. */
 export const SOLIDCRAFT_FRAME_SRC = 'solidcraft/app/index.html?embed=editor'
+
+/** Local URL of the live AtomLine 3D factory dashboard. */
+const ATOMLINE_DASHBOARD_SRC = 'http://127.0.0.1:8765/'
 
 /** Services the plugin injects into the body. */
 export interface SolidcraftInjected {
@@ -18,12 +24,88 @@ export interface SolidcraftInjected {
 export type SolidcraftBodyProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<'solidcraft'> & InjectFace<SolidcraftInjected>
 
 /**
- * Render the SolidCraft iframe and register it so the agent's requests reach it.
+ * Render SolidCraft 3D beside a toggleable AtomLine 3D Factory dashboard that auto-switches once CAD completes.
  * @param props - framework-bound tab identity, copy, and the frame registration.
- * @returns the iframe.
+ * @returns the sidebar pane with SolidCraft 3D and live AtomLine 3D Factory views.
  */
 export function SolidcraftBody({ attach, t }: SolidcraftBodyProps): ReactNode {
   const frame = useRef<HTMLIFrameElement>(null)
+  const [view, setView] = useState<'cad' | 'factory'>('cad')
+  const manualOverride = useRef(false)
+
   useEffect(() => frame.current === null ? undefined : attach(frame.current), [attach])
-  return <iframe ref={frame} className={css.frame} src={SOLIDCRAFT_FRAME_SRC} title={t('frame.title')} allow="clipboard-read; clipboard-write" />
+
+  useEffect(() => {
+    let active = true
+    const pollPassport = async (): Promise<void> => {
+      if (manualOverride.current) return
+      try {
+        const res = await fetch(`${ATOMLINE_DASHBOARD_SRC}passport`)
+        if (!res.ok) return
+        const data = await res.json() as {
+          stages?: {
+            process_planner?: { status?: string }
+            trial?: { status?: string }
+            production?: { status?: string }
+          }
+        }
+        const stg = data.stages
+        const pastCad = stg?.process_planner?.status !== 'pending'
+          || stg?.trial?.status !== 'pending'
+          || stg?.production?.status !== 'pending'
+        if (active && pastCad) setView('factory')
+      } catch (_error) {
+        // Local AtomLine bridge is optional and may not be running.
+      }
+    }
+    void pollPassport()
+    const id = window.setInterval(() => { void pollPassport() }, 2500)
+    return () => { active = false; window.clearInterval(id) }
+  }, [])
+
+  const selectView = (next: 'cad' | 'factory'): void => {
+    manualOverride.current = true
+    setView(next)
+  }
+
+  return (
+    <div className={css.root}>
+      <div className={css.switcherBar} role="tablist" aria-label={t('type.label')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'cad'}
+          className={`${css.switchBtn} ${view === 'cad' ? css.switchBtnActive : ''}`}
+          onClick={() => { selectView('cad') }}
+        >
+          {t('type.label')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'factory'}
+          className={`${css.switchBtn} ${view === 'factory' ? css.switchBtnActive : ''}`}
+          onClick={() => { selectView('factory') }}
+        >
+          {t('factory.label')}
+        </button>
+      </div>
+      <div className={css.viewport}>
+        <iframe
+          ref={frame}
+          className={`${css.frame} ${view === 'cad' ? '' : css.hidden}`}
+          src={SOLIDCRAFT_FRAME_SRC}
+          title={t('frame.title')}
+          allow="clipboard-read; clipboard-write"
+        />
+        {view === 'factory' && (
+          <iframe
+            className={css.frame}
+            src={ATOMLINE_DASHBOARD_SRC}
+            title={t('factory.title')}
+          />
+        )}
+      </div>
+    </div>
+  )
 }
