@@ -171,7 +171,8 @@ export default function Home() {
             </div>
             <div className="mt-12 md:mt-16">
               <iframe
-                src="/factory.html"
+                // Vercel serves public/factory.html at the clean URL /factory; `next dev` serves only /factory.html.
+                src={process.env.NODE_ENV === "production" ? "/factory" : "/factory.html"}
                 title={live.simTitle}
                 loading="lazy"
                 className="block h-[880px] w-full rounded-[10px] border-0 bg-white"
