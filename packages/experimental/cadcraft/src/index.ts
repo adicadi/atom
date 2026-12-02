@@ -4,21 +4,15 @@
  * against the live drawing. The drawing lives only in that tab; this service holds no drawing state.
  * @module @deepseek-ai/dsh-cadcraft
  */
-import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { addAbortListener } from 'node:events'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-host-webserver'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import { CraftRelay, pinnedWebBuild, serveWebBuild, type JsonObject } from '@deepseek-ai/dsh-craft-embed'
+import type { Session } from '@deepseek-ai/dsh-session'
 import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { CadcraftError, cadcraftTools, type JsonObject } from './tools.ts'
+import { cadcraftTools } from './tools.ts'
 import type { CadcraftReply, CadcraftRequest, CadcraftRequestId } from './types.ts'
-import { ensureWebBuild, type CadcraftWebAsset } from './web-build.ts'
 
 export type * from './types.ts'
 export { CadcraftError, CADCRAFT_TOOL_NAMES } from './tools.ts'
@@ -45,42 +39,6 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-/** One open `follow` stream: a CadCraft tab ready to run this Session's requests. */
-class Follower {
-  private readonly queue: CadcraftRequest[] = []
-  private wake: (() => void) | undefined
-
-  push(request: CadcraftRequest): void {
-    this.queue.push(request)
-    this.wake?.()
-  }
-
-  /**
-   * Wait for the next request.
-   * @param signal - ends the wait.
-   * @returns the request, or undefined once `signal` aborts.
-   */
-  async take(signal: AbortSignal): Promise<CadcraftRequest | undefined> {
-    while (this.queue.length === 0) {
-      if (signal.aborted) return undefined
-      const { promise, resolve } = Promise.withResolvers<void>()
-      this.wake = resolve
-      using _listener = addAbortListener(signal, () => { resolve() })
-      await promise
-      this.wake = undefined
-    }
-    return this.queue.shift()
-  }
-}
-
-/** A dispatched request waiting for its reply. */
-interface Pending {
-  readonly sessionId: SessionId
-  readonly follower: Follower
-  resolve(result: JsonValue): void
-  reject(error: Error): void
-}
-
 /**
  * Relays CadCraft tool calls to the Session's newest CadCraft tab. Each request goes to one tab
  * only, is never resent, and fails when that tab disconnects, when the call is cancelled, or after
@@ -89,6 +47,8 @@ interface Pending {
 export default class CadcraftBridge extends TypertRemoteService {
   static inject = ['tools', 'webServer', 'fs', 'workingDirectory', 'typert']
 
+  /* jscpd:ignore-start */
+  // Each app's Remote service must live in its own Loader entry package; the shared logic is in CraftRelay.
   static Config: z<Config> = z.object({
     dataRoot: z.string().min(1).required(),
     webBuildDirectory: z.string().min(1),
@@ -96,21 +56,18 @@ export default class CadcraftBridge extends TypertRemoteService {
     maxDrawingBytes: z.natural().min(1).default(64 * 1024 * 1024),
   })
 
-  private readonly followers = new Map<SessionId, Follower[]>()
-  private readonly pending = new Map<CadcraftRequestId, Pending>()
-  private build: Promise<string> | undefined
+  private readonly relay: CraftRelay<CadcraftRequestId>
 
-  constructor(ctx: Context, private readonly config: Config) {
+  constructor(ctx: Context, config: Config) {
     super(ctx, 'cadcraft', { namespace: 'cadcraft' })
+    this.relay = new CraftRelay({ app: 'CadCraft', code: 'CADCRAFT', document: 'drawing', timeoutMs: config.requestTimeoutMs })
     const call = (agent: Agent, method: string, params: JsonObject, signal: AbortSignal) => this.request(agent, method, params, signal)
     for (const tool of cadcraftTools(ctx, call, { maxDrawingBytes: config.maxDrawingBytes })) {
       ctx.effect(() => ctx.tools.register(tool), `cadcraft: tool ${tool.name}`)
     }
-    ctx.effect(() => this.serveWebBuild(), 'cadcraft: web build route')
-    ctx.effect(() => () => {
-      for (const pending of this.pending.values()) pending.reject(new CadcraftError('CADCRAFT_DISCONNECTED', 'CadCraft was unloaded'))
-      this.pending.clear()
-    }, 'cadcraft: pending requests')
+    const root = pinnedWebBuild('CadCraft', config, new URL('../runtime/asset.json', import.meta.url))
+    ctx.effect(() => serveWebBuild(ctx, { app: 'CadCraft', path: CADCRAFT_APP_PATH, root }), 'cadcraft: web build route')
+    ctx.effect(() => () => { this.relay.dispose() }, 'cadcraft: pending requests')
   }
 
   /**
@@ -123,26 +80,7 @@ export default class CadcraftBridge extends TypertRemoteService {
    * @throws ToolContextUnavailableError when no GUI shows the Session; CadcraftError when the tab fails, disconnects, or times out.
    */
   async request(agent: Agent, method: string, params: JsonObject, signal: AbortSignal): Promise<JsonValue> {
-    signal.throwIfAborted()
-    const sessionId = agent.session.id
-    const follower = this.followers.get(sessionId)?.at(-1)
-    if (follower === undefined) {
-      throw new ToolContextUnavailableError('CadCraft runs in the harness GUI: open this Session in the GUI (Web or Desktop) and call the tool again')
-    }
-    const requestId = brandString<CadcraftRequestId>(randomUUID())
-    const { promise, resolve, reject } = Promise.withResolvers<JsonValue>()
-    this.pending.set(requestId, { sessionId, follower, resolve, reject })
-    const timer = setTimeout(() => {
-      reject(new CadcraftError('CADCRAFT_TIMEOUT', `CadCraft did not answer ${method} within ${this.config.requestTimeoutMs} ms; check the CadCraft tab, then inspect the drawing before retrying`))
-    }, this.config.requestTimeoutMs)
-    using _listener = addAbortListener(signal, () => { reject(signal.reason) })
-    try {
-      follower.push({ requestId, method, params, timeoutMs: this.config.requestTimeoutMs })
-      return await promise
-    } finally {
-      clearTimeout(timer)
-      this.pending.delete(requestId)
-    }
+    return await this.relay.request(agent, method, params, signal)
   }
 
   /**
@@ -154,23 +92,7 @@ export default class CadcraftBridge extends TypertRemoteService {
    */
   @Remote({ mode: 'stream' })
   async *follow(session: Session, signal: AbortSignal): AsyncIterable<CadcraftRequest> {
-    const follower = new Follower()
-    const list = this.followers.get(session.id) ?? []
-    this.followers.set(session.id, [...list, follower])
-    try {
-      while (true) {
-        const request = await follower.take(signal)
-        if (request === undefined) return
-        yield request
-      }
-    } finally {
-      const remaining = (this.followers.get(session.id) ?? []).filter(entry => entry !== follower)
-      if (remaining.length === 0) this.followers.delete(session.id)
-      else this.followers.set(session.id, remaining)
-      for (const pending of this.pending.values()) {
-        if (pending.follower === follower) pending.reject(new CadcraftError('CADCRAFT_DISCONNECTED', 'The CadCraft tab disconnected before answering; inspect the drawing before retrying'))
-      }
-    }
+    yield* this.relay.follow(session.id, signal)
   }
 
   /**
@@ -182,71 +104,12 @@ export default class CadcraftBridge extends TypertRemoteService {
    * @throws RemoteError `cadcraft/unknown-request` when nothing in this Session waits for that request id.
    */
   @Remote
+  // oxlint-disable-next-line typescript/require-await -- async keeps a refused reply a rejection, as Remote callers expect
   async resolve(session: Session, reply: CadcraftReply, signal: AbortSignal): Promise<void> {
     signal.throwIfAborted()
-    const pending = this.pending.get(reply.requestId)
-    if (pending === undefined || pending.sessionId !== session.id) {
+    if (!this.relay.resolve(session.id, reply)) {
       throw new RemoteError('cadcraft/unknown-request', 'No CadCraft request with that id is waiting in this Session', { requestId: reply.requestId })
     }
-    if (reply.ok) pending.resolve(reply.result)
-    else pending.reject(new CadcraftError('CADCRAFT_COMMAND_FAILED', reply.error))
   }
-
-  private webBuild(): Promise<string> {
-    if (this.config.webBuildDirectory !== undefined) return Promise.resolve(this.config.webBuildDirectory)
-    const asset = JSON.parse(readFileSync(new URL('../runtime/asset.json', import.meta.url), 'utf8')) as CadcraftWebAsset
-    this.build ??= ensureWebBuild(this.config.dataRoot, asset, AbortSignal.timeout(10 * 60_000)).catch((error: unknown) => {
-      this.build = undefined
-      throw error
-    })
-    return this.build
-  }
-
-  private serveWebBuild(): () => void {
-    let assets: Promise<(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: (error?: unknown) => void) => void> | undefined
-    const load = async () => {
-      const root = await this.webBuild()
-      const { default: serveStatic } = await import('serve-static')
-      return serveStatic(root, {
-        index: false, redirect: false, fallthrough: true, dotfiles: 'ignore',
-        setHeaders: (res, path) => {
-          res.setHeader('X-Content-Type-Options', 'nosniff')
-          if (path.endsWith('.wasm')) res.setHeader('Content-Type', 'application/wasm')
-          res.setHeader('Cache-Control', path.endsWith('.html') ? 'no-cache' : 'public, max-age=31536000, immutable')
-        },
-      })
-    }
-    return this.ctx.webServer.register({
-      kind: 'prefix', path: CADCRAFT_APP_PATH, auth: 'required',
-      handler: async (req, res, peer) => {
-        if (peer?.principal.kind !== 'owner') {
-          res.writeHead(403, { 'cache-control': 'no-store' }).end('forbidden')
-          return
-        }
-        if (req.method !== 'GET' && req.method !== 'HEAD') {
-          res.writeHead(405, { allow: 'GET, HEAD' }).end()
-          return
-        }
-        let serve
-        try {
-          assets ??= load().catch((error: unknown) => { assets = undefined; throw error })
-          serve = await assets
-        } catch (error) {
-          this.ctx.logger.warn('cadcraft: the CadCraft web build is unavailable', error)
-          res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' })
-            .end('The CadCraft web build could not be downloaded. Check the network, or set webBuildDirectory to an unpacked build.')
-          return
-        }
-        const url = new URL(req.url ?? '/', 'http://cadcraft.invalid')
-        req.url = `${url.pathname.slice(CADCRAFT_APP_PATH.length) || '/'}${url.search}`
-        serve(req, res, (error?: unknown) => {
-          if (error !== undefined) {
-            this.ctx.logger.warn('cadcraft: asset request failed', error)
-            if (res.headersSent) res.destroy()
-            else res.writeHead(500).end()
-          } else res.writeHead(404).end()
-        })
-      },
-    })
-  }
+  /* jscpd:ignore-end */
 }

@@ -4,3 +4,8 @@
   height: 100%;
   border: 0;
 }
+
+.titleIcon {
+  flex: 0 0 auto;
+  margin-right: 4px;
+}

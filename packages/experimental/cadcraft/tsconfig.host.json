@@ -8,23 +8,53 @@
   "files": [
     "src/index.ts",
     "src/tools.ts",
-    "src/types.ts",
-    "src/web-build.ts"
+    "src/types.ts"
   ],
   "references": [
-    { "path": "../../../vendor/cordis" },
-    { "path": "../../../vendor/schemastery" },
-    { "path": "../../attachment/attachment" },
-    { "path": "../../core/agent" },
-    { "path": "../../core/session" },
-    { "path": "../../core/tools" },
-    { "path": "../../fs/fs" },
-    { "path": "../../host/webserver" },
-    { "path": "../../llm/llm" },
-    { "path": "../../sandbox/sandbox-policy" },
-    { "path": "../../session/working-directory" },
-    { "path": "../../typert/protocol" },
-    { "path": "../../util/brand" },
-    { "path": "../../util/values" }
+    {
+      "path": "../../../vendor/cordis"
+    },
+    {
+      "path": "../../../vendor/schemastery"
+    },
+    {
+      "path": "../../attachment/attachment"
+    },
+    {
+      "path": "../../core/agent"
+    },
+    {
+      "path": "../../core/session"
+    },
+    {
+      "path": "../../core/tools"
+    },
+    {
+      "path": "../../fs/fs"
+    },
+    {
+      "path": "../../host/webserver"
+    },
+    {
+      "path": "../../llm/llm"
+    },
+    {
+      "path": "../../sandbox/sandbox-policy"
+    },
+    {
+      "path": "../../session/working-directory"
+    },
+    {
+      "path": "../../typert/protocol"
+    },
+    {
+      "path": "../../util/brand"
+    },
+    {
+      "path": "../../util/values"
+    },
+    {
+      "path": "../craft-embed"
+    }
   ]
 }

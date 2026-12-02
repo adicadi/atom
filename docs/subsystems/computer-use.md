@@ -226,4 +226,45 @@ screenshotRequestTarget(image: ImageAttachmentRef): ImageRequestTarget | undefin
 Types: [Agent](core.md) · [ImageAttachmentRef](attachment.md) · [ImageRequestTarget](attachment.md)
 
 Source: [`packages/experimental/cua/src/tool-registration.ts`](../../packages/experimental/cua/src/tool-registration.ts)
+
+<a id="ctxsolidcraft--solidcraftbridge"></a>
+
+### `ctx.solidcraft` — `SolidcraftBridge`
+
+Relays SolidCraft tool calls to the Session's newest SolidCraft tab. Each request goes to one tab only, is never resent, and fails when that tab disconnects, when the call is cancelled, or after `requestTimeoutMs`; a reply that arrives later is refused.
+
+```ts cordis-catalog
+/**
+ * Run one SolidCraft control method in the newest SolidCraft tab following the Agent's Session.
+ * @param agent - the calling Agent.
+ * @param method - control method.
+ * @param params - its parameters.
+ * @param signal - cancels the wait; SolidCraft may already have run the call.
+ * @returns SolidCraft's result.
+ */
+async request(agent: Agent, method: string, params: JsonObject, signal: AbortSignal): Promise<JsonValue>
+
+/**
+ * Stream the SolidCraft requests of one Session to its tab. A newer stream for the same Session takes
+ * over new requests; requests already sent to this stream fail when it ends.
+ * @param session - the Session whose tab follows.
+ * @param signal - ends the stream.
+ * @returns the requests, in dispatch order.
+ */
+@Remote({ mode: 'stream' }) async *follow(session: Session, signal: AbortSignal): AsyncIterable<SolidcraftRequest>
+
+/**
+ * Settle one pending request with the tab's reply.
+ * @param session - the Session the request belongs to.
+ * @param reply - SolidCraft's result or error for that request.
+ * @param signal - Remote cancellation.
+ * @returns when the waiting tool call has its answer.
+ * @throws RemoteError `solidcraft/unknown-request` when nothing in this Session waits for that request id.
+ */
+@Remote // oxlint-disable-next-line typescript/require-await -- async keeps a refused reply a rejection, as Remote callers expect async resolve(session: Session, reply: SolidcraftReply, signal: AbortSignal): Promise<void>
+```
+
+Types: [Agent](core.md) · [Session](session.md)
+
+Source: [`packages/experimental/solidcraft/src/index.ts`](../../packages/experimental/solidcraft/src/index.ts)
 <!-- END GENERATED cordis-surface -->
