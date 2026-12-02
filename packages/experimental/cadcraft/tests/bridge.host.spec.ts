@@ -1,9 +1,5 @@
 /** The CadCraft bridge relays each tool call to one tab, and the tools route to CadCraft's control methods. */
-import { createHash } from 'node:crypto'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { zipSync, strToU8 } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -12,15 +8,11 @@ import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
 import CadcraftBridge, { CADCRAFT_TOOL_NAMES } from '../src/index.ts'
 import { commandMatches, drawingTarget } from '../src/tools.ts'
 import type { CadcraftRequest, CadcraftRequestId } from '../src/types.ts'
-import { ensureWebBuild, unpack } from '../src/web-build.ts'
 
 const roots: Context[] = []
-const dirs: string[] = []
 afterEach(async () => {
   vi.useRealTimers()
-  vi.unstubAllGlobals()
   await Promise.all(roots.splice(0).map(ctx => ctx.fiber.dispose()))
-  await Promise.all(dirs.splice(0).map(dir => rm(dir, { recursive: true, force: true })))
 })
 
 function fixture(config: { requestTimeoutMs?: number } = {}) {
@@ -147,31 +139,5 @@ describe('CadCraft tools', () => {
     await expect(drawingTarget(ctx, agentOf('s1'), 'plate.dwg', signal)).rejects.toMatchObject({ name: 'ToolArgsError' })
     await expect(drawingTarget(ctx, agentOf('s1'), '../outside.dxf', signal)).rejects.toMatchObject({ name: 'ToolArgsError' })
     await expect(drawingTarget(ctx, agentOf('s1'), '/etc/plate.dxf', signal)).rejects.toMatchObject({ name: 'ToolArgsError' })
-  })
-})
-
-describe('CadCraft web build', () => {
-  const archive = zipSync({ 'cadcraft-web-9.9.9/index.html': strToU8('<html>'), 'cadcraft-web-9.9.9/app.wasm': strToU8('wasm') })
-  const asset = {
-    version: '9.9.9', url: 'https://example.invalid/cadcraft-web-9.9.9.zip', root: 'cadcraft-web-9.9.9',
-    bytes: archive.byteLength, sha256: createHash('sha256').update(archive).digest('hex'),
-  }
-
-  it('downloads once, verifies the archive, and unpacks its root', async () => {
-    const dataRoot = await mkdtemp(join(tmpdir(), 'dsh-cadcraft-')); dirs.push(dataRoot)
-    const fetch = vi.fn(async () => new Response(archive))
-    vi.stubGlobal('fetch', fetch)
-    const directory = await ensureWebBuild(dataRoot, asset, new AbortController().signal)
-    expect(await readFile(join(directory, 'index.html'), 'utf8')).toBe('<html>')
-    await ensureWebBuild(dataRoot, asset, new AbortController().signal)
-    expect(fetch).toHaveBeenCalledOnce()
-  })
-
-  it('refuses an archive whose digest differs and an entry that leaves the directory', async () => {
-    const dataRoot = await mkdtemp(join(tmpdir(), 'dsh-cadcraft-')); dirs.push(dataRoot)
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(archive)))
-    await expect(ensureWebBuild(dataRoot, { ...asset, sha256: '0'.repeat(64) }, new AbortController().signal)).rejects.toThrow('SHA-256')
-    const escaping = zipSync({ 'cadcraft-web-9.9.9/index.html': strToU8('<html>'), 'cadcraft-web-9.9.9/../../evil.txt': strToU8('x') })
-    await expect(unpack(escaping, 'cadcraft-web-9.9.9', join(dataRoot, 'out'))).rejects.toThrow('escapes')
   })
 })

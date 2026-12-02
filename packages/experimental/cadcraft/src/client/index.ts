@@ -14,11 +14,14 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-cadcraft/remote'
 import type { CadcraftReply, CadcraftRequest } from '../types.ts'
+import { CadcraftArtwork } from './CadcraftArtwork.tsx'
 import { CadcraftBody, type CadcraftInjected } from './CadcraftBody.tsx'
+import { CadcraftTitle } from './CadcraftTitle.tsx'
 import { CadcraftFrames } from './frames.ts'
 import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
 
 export type { CadcraftBodyProps, CadcraftInjected } from './CadcraftBody.tsx'
+export type { CadcraftTitleProps } from './CadcraftTitle.tsx'
 export type { CadcraftKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-api-session-controller/client' {
@@ -34,6 +37,8 @@ export const CADCRAFT_KIND = 'cadcraft'
 /** CadCraft implementation identity and keyed Slot dispatch key. */
 export const CADCRAFT_ID = '@deepseek-ai/dsh-cadcraft'
 
+/* jscpd:ignore-start */
+// Each app's browser relay is its own: client bundles may not share runtime code across plugins (dsh-client-bundle-purity).
 /** Delay before a failed relay stream is opened again. */
 const RETRY_MS = 2000
 
@@ -59,12 +64,15 @@ function registerUi(ctx: Context): void {
   ctx.effect(() => ctx.sidebarRightTabs.register({
     id: CADCRAFT_ID, kind: CADCRAFT_KIND, multiple: false, keepMounted: true, priority: 'builtin',
     title: () => t('type.label'),
-    guide: [{ id: 'open', order: 60, title: () => t('guide.title'), description: () => t('guide.description') }],
+    guide: [{ id: 'open', order: 60, title: () => t('guide.title'), description: () => t('guide.description'), icon: CadcraftArtwork }],
   }), 'cadcraft: tab type')
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab', key: CADCRAFT_ID, locale: NS,
     inject: (sessionId: string): CadcraftInjected => ({ attach: iframe => frames.attach(brandString<SessionId>(sessionId), iframe) }),
   }, CadcraftBody)), 'cadcraft: tab body')
+  ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
+    name: 'sidebar.right.pane.tab.title', key: CADCRAFT_ID,
+  }, CadcraftTitle)), 'cadcraft: tab title')
   ctx.effect(() => followSessions(ctx, frames), 'cadcraft: relay')
 }
 
@@ -138,3 +146,4 @@ async function answer(
   const result = await ctx.remote.cadcraft.resolve(sessionId, reply, signal)
   if (!result.ok && result.error.code !== 'cadcraft/unknown-request') console.warn('cadcraft: reply was not delivered', result.error)
 }
+/* jscpd:ignore-end */

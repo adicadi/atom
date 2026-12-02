@@ -35,6 +35,7 @@ import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
 import * as ToolSessionControl from '@deepseek-ai/dsh-tool-session-control'
 import * as ToolWorktree from '@deepseek-ai/dsh-experimental-tool-worktree'
 import CadcraftBridge from '@deepseek-ai/dsh-cadcraft'
+import SolidcraftBridge from '@deepseek-ai/dsh-solidcraft'
 import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
 import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
 import UserQuestionService from '@deepseek-ai/dsh-user-questions'
@@ -752,6 +753,21 @@ const TOOL_PACKAGES: ToolPackage[] = [
       })
     },
     note: 'Enabled through the CadCraft drafting bundle on Web and Desktop. Each call runs in the CadCraft tab of the calling Session, which the GUI opens on the first call; without a GUI showing the Session the call fails.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-solidcraft',
+    dir: 'solidcraft',
+    source: 'packages/experimental/solidcraft/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.fs', 'ctx.workingDirectory', 'a GUI SolidCraft tab following the calling Session'],
+    writes: ['tool/call', 'the SolidCraft design in the Session tab', 'model and design files in the working directory', 'tool/result'],
+    async mount(ctx) {
+      ctx.provide('webServer', { register: () => () => {} } as never)
+      ctx.provide('typert', {} as never)
+      await ctx.plugin(SolidcraftBridge, {
+        dataRoot: resolve(root, 'node_modules', '.cache', 'gen-tool-catalog-solidcraft'), requestTimeoutMs: 120_000, maxModelBytes: 1024 * 1024,
+      })
+    },
+    note: 'Enabled through the SolidCraft modelling bundle on Web and Desktop. Each call runs in the SolidCraft tab of the calling Session, which the GUI opens on the first call. When the CadCraft bundle is also enabled, `solidcraft_insert_cadcraft_drawing` brings the CadCraft drawing in as a sketch.',
   },
   {
     pkg: '@deepseek-ai/dsh-experimental-tool-worktree',

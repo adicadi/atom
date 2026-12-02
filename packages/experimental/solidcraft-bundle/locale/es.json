@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Modelado con SolidCraft",
+    "description": "Abre SolidCraft, una aplicación CAD 3D paramétrica, en una pestaña lateral y deja que el agente cree bocetos, extrusiones, redondeos y taladros mientras lo ves, partiendo de un plano de CadCraft si lo tienes. La versión web de SolidCraft (unos 87 MB) se descarga en el primer uso."
+  }
+}

@@ -52,6 +52,7 @@ export class CadcraftFrames {
     }
   }
 
+  /* jscpd:ignore-start */
   /**
    * Wait until the Session's CadCraft frame is ready.
    * @param sessionId - the Session.
@@ -76,6 +77,7 @@ export class CadcraftFrames {
       }
     }
   }
+  /* jscpd:ignore-end */
 
   /**
    * Run one request in a ready frame.

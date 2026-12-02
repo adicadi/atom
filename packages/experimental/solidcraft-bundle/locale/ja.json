@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "SolidCraft モデリング",
+    "description": "サイドバーのタブで SolidCraft（パラメトリック 3D CAD アプリ）を開き、エージェントがスケッチ、押し出し、フィレット、穴あけを行う様子をその場で確認できます。CadCraft の図面から始めることもできます。SolidCraft の Web 版（約 87 MB）は初回使用時にダウンロードされます。"
+  }
+}

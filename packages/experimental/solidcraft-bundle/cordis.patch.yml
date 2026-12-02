@@ -1,0 +1,5 @@
+- insert:
+    - id: solidcraft
+      name: '@deepseek-ai/dsh-solidcraft'
+      config:
+        dataRoot: !!js dshHomePath('solidcraft')

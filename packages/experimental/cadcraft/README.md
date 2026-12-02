@@ -35,6 +35,8 @@ The Host plugin is one Typert Remote service, `ctx.cadcraft`. It registers the t
 
 A tool call becomes one request `{ requestId, method, params, timeoutMs }` for a CadCraft control method (`engine.execute`, `drawing.inspect`, `ui.render`, …). The browser plugin follows `cadcraft.follow(session)` for the on-screen Session and every Session with a CadCraft tab open. The newest follower of a Session receives each request; the bridge never resends one. The browser plugin opens the tab when needed, waits for CadCraft's `cadcraft:ready` message from that same-origin iframe, runs the method through the page API `window.cadcraft.request`, and answers with `cadcraft.resolve(session, reply)`. A request fails when its tab disconnects, when the call is cancelled, or after `requestTimeoutMs`; a later reply is refused with `cadcraft/unknown-request`. A call with no follower fails at once, so headless and SDK runs report that the GUI must show the Session.
 
+The tab title, the guide entry, and the bundle's Plugins icon show CadCraft's mark, redrawn as SVG from its MIT-licensed app icon (`assets/app-icon/cadcraft-1024.png` in storytold/cadcraft).
+
 When CadCraft starts in a tab, the plugin hides the palettes, tool sets, and view cube so the canvas fits the column, and starts a drawing because CadCraft's host mode opens on its Start tab. `cadcraft_open` reads the DXF through the Session's filesystem and posts it as `cadcraft:open`; `cadcraft_save` reads CadCraft's `document.bytes` and writes it through `ctx.fs.writeBytes` under the Session's standing sandbox policy. Both accept only `.dxf` paths inside the working directory.
 
 -----

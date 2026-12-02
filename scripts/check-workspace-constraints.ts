@@ -231,6 +231,7 @@ const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice': ['runtime/assets.json'],
   // CadCraft reads its pinned web-build archive record at run time and downloads the archive on first use.
   '@deepseek-ai/dsh-cadcraft': ['runtime/asset.json'],
+  '@deepseek-ai/dsh-solidcraft': ['runtime/asset.json'],
   // Node profile configuration and process bootstraps have separate bundles.
   '@deepseek-ai/dsh-ptc-runtime-node': ['lib/configuration.js', 'lib/process.js', 'lib/persistent-process.js'],
   // The Inspector owns a Worker and a mirrored frontend outside package export paths.

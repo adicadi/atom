@@ -4600,6 +4600,32 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'solidcraft',
+    summary: 'Relays SolidCraft tool calls to the Session\'s newest SolidCraft tab.',
+    description: 'Relays SolidCraft tool calls to the Session\'s newest SolidCraft tab. Each request goes to one tab only, is never resent, and fails when that tab disconnects, when the call is cancelled, or after `requestTimeoutMs`; a reply that arrives later is refused.',
+    methods: [
+      {
+        signature: 'async request(agent: Agent, method: string, params: JsonObject, signal: AbortSignal): Promise<JsonValue>',
+        description: 'Run one SolidCraft control method in the newest SolidCraft tab following the Agent\'s Session.',
+        parameters: [{ name: 'agent', description: 'the calling Agent.' }, { name: 'method', description: 'control method.' }, { name: 'params', description: 'its parameters.' }, { name: 'signal', description: 'cancels the wait; SolidCraft may already have run the call.' }],
+        returns: 'SolidCraft\'s result.',
+      },
+      {
+        signature: '@Remote({ mode: \'stream\' }) async *follow(session: Session, signal: AbortSignal): AsyncIterable<SolidcraftRequest>',
+        description: 'Stream the SolidCraft requests of one Session to its tab. A newer stream for the same Session takes over new requests; requests already sent to this stream fail when it ends.',
+        parameters: [{ name: 'session', description: 'the Session whose tab follows.' }, { name: 'signal', description: 'ends the stream.' }],
+        returns: 'the requests, in dispatch order.',
+      },
+      {
+        signature: '@Remote // oxlint-disable-next-line typescript/require-await -- async keeps a refused reply a rejection, as Remote callers expect async resolve(session: Session, reply: SolidcraftReply, signal: AbortSignal): Promise<void>',
+        description: 'Settle one pending request with the tab\'s reply.',
+        parameters: [{ name: 'session', description: 'the Session the request belongs to.' }, { name: 'reply', description: 'SolidCraft\'s result or error for that request.' }, { name: 'signal', description: 'Remote cancellation.' }],
+        returns: 'when the waiting tool call has its answer.',
+        throws: ['RemoteError `solidcraft/unknown-request` when nothing in this Session waits for that request id.'],
+      },
+    ],
+  },
+  {
     key: 'speechController',
     summary: 'Speech calls never activate or submit to an Agent.',
     description: 'Speech calls never activate or submit to an Agent.',
@@ -11714,6 +11740,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SkillViewOptions',
     declaration: 'export interface SkillViewOptions extends SkillLookupOptions {\n    readonly scope?: ScopeKey | undefined;\n}',
+  },
+  {
+    name: 'SolidcraftReply',
+    declaration: 'export type SolidcraftReply = {\n    readonly requestId: SolidcraftRequestId;\n    readonly ok: true;\n    readonly result: JsonValue;\n} | {\n    readonly requestId: SolidcraftRequestId;\n    readonly ok: false;\n    readonly error: string;\n};',
+  },
+  {
+    name: 'SolidcraftRequest',
+    declaration: 'export interface SolidcraftRequest {\n    readonly requestId: SolidcraftRequestId;\n    readonly method: string;\n    readonly params: {\n        readonly [key: string]: JsonValue;\n    };\n    readonly timeoutMs: number;\n}',
+  },
+  {
+    name: 'SolidcraftRequestId',
+    declaration: 'export type SolidcraftRequestId = Branded<\'SolidcraftRequestId\'>;',
   },
   {
     name: 'SpeechAutomaticChoice',

@@ -514,7 +514,7 @@ export type Config = LocalConfig
 ## `@deepseek-ai/dsh-cadcraft`
 
 - `inject`: `tools` · `webServer` · `fs` · `workingDirectory` · `typert`
-- `source`: [`packages/experimental/cadcraft/src/index.ts:30`](../packages/experimental/cadcraft/src/index.ts)
+- `source`: [`packages/experimental/cadcraft/src/index.ts:25`](../packages/experimental/cadcraft/src/index.ts)
 
 ```ts config-catalog
 /** Deployment configuration. */
@@ -4422,6 +4422,32 @@ export type PythonEnvironment = 'workspace-dependencies' | 'user'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-skill-office -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-solidcraft -->
+<a id="deepseek-aidsh-solidcraft"></a>
+
+## `@deepseek-ai/dsh-solidcraft`
+
+- `inject`: `tools` · `webServer` · `fs` · `workingDirectory` · `typert`
+- `source`: [`packages/experimental/solidcraft/src/index.ts:27`](../packages/experimental/solidcraft/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration. */
+export interface Config {
+  /** Directory this plugin owns; a downloaded web build is unpacked under it. */
+  dataRoot: string
+  /**
+   * An unpacked SolidCraft web build with the `file.read` and `file.write` control methods (the directory holding
+   * `index.html`); skips the download. Without those methods screenshots, export, and model import fail.
+   */
+  webBuildDirectory?: string
+  /** How long one tool call waits for the tab to answer, in milliseconds; the first call includes SolidCraft's startup. */
+  requestTimeoutMs: number
+  /** Largest design or model file, in bytes, that the file tools read or write. */
+  maxModelBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-solidcraft -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-speech-to-text-deepseek -->
 <a id="deepseek-aidsh-speech-to-text-deepseek"></a>
 
@@ -6381,6 +6407,7 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@deepseek-ai/dsh-client-test-runtime` | — | [`packages/test-support/client-runtime/src/index.ts`](../packages/test-support/client-runtime/src/index.ts) |
 | `@deepseek-ai/dsh-client-web` | — | [`packages/client/web/src/index.ts`](../packages/client/web/src/index.ts) |
 | `@deepseek-ai/dsh-cmdline` | — | [`packages/boot/cmdline/src/index.ts`](../packages/boot/cmdline/src/index.ts) |
+| `@deepseek-ai/dsh-craft-embed` | — | [`packages/experimental/craft-embed/src/index.ts`](../packages/experimental/craft-embed/src/index.ts) |
 | `@deepseek-ai/dsh-cua-bundle` | — | [`packages/experimental/cua-bundle/src/index.ts`](../packages/experimental/cua-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-deque` | — | [`packages/util/deque/src/index.ts`](../packages/util/deque/src/index.ts) |
 | `@deepseek-ai/dsh-error` | — | [`packages/util/error/src/index.ts`](../packages/util/error/src/index.ts) |
@@ -6432,6 +6459,7 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@deepseek-ai/dsh-session-snapshot` | — | [`packages/test-support/session-snapshot/src/index.ts`](../packages/test-support/session-snapshot/src/index.ts) |
 | `@deepseek-ai/dsh-session-telemetry` | — | [`packages/session/session-telemetry/src/index.ts`](../packages/session/session-telemetry/src/index.ts) |
 | `@deepseek-ai/dsh-session-title-llm` | — | [`packages/session/session-title-llm/src/index.ts`](../packages/session/session-title-llm/src/index.ts) |
+| `@deepseek-ai/dsh-solidcraft-bundle` | — | [`packages/experimental/solidcraft-bundle/src/index.ts`](../packages/experimental/solidcraft-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-ssh-helper-runtime` | — | [`packages/ssh/ssh-helper-runtime/src/index.ts`](../packages/ssh/ssh-helper-runtime/src/index.ts) |
 | `@deepseek-ai/dsh-timeout` | — | [`packages/util/timeout/src/index.ts`](../packages/util/timeout/src/index.ts) |
 | `@deepseek-ai/dsh-tool-testkit` | — | [`packages/test-support/tool-testkit/src/index.ts`](../packages/test-support/tool-testkit/src/index.ts) |

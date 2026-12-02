@@ -50,6 +50,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-agent-team` | `team_task_create`, `team_task_get`, `team_task_list`, `team_task_update` | `ctx.tools`, `ctx.systemPrompt`, `ctx.agentTeams`, `ctx.subagents`, `an exact live Team member Agent` | `tool/call`, `team/task`, `tool/result` | - | Four task-board tools share the subagent tree’s root Session. Enabling Team mode on the root Session adds task-board guidance alongside standard subagent delegation and control tools. Standard subagent controls provide required identity independently of Team mode; their result report instruction appears only while Team mode is off. |
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`, `owning Agent session` | `tool/call`, `todo/write`, `tool/result` | - | todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task. |
 | `@deepseek-ai/dsh-cadcraft` | `cadcraft_cancel`, `cadcraft_command_line`, `cadcraft_execute`, `cadcraft_find_text`, `cadcraft_inspect_drawing`, `cadcraft_list_commands`, `cadcraft_new_drawing`, `cadcraft_open`, `cadcraft_query_entities`, `cadcraft_render`, `cadcraft_save`, `cadcraft_screenshot`, `cadcraft_script`, `cadcraft_ui_click`, `cadcraft_ui_inspect` | `ctx.tools`, `ctx.fs`, `ctx.workingDirectory`, `a GUI CadCraft tab following the calling Session` | `tool/call`, `the CadCraft drawing in the Session tab`, `DXF files in the working directory`, `tool/result` | - | Enabled through the CadCraft drafting bundle on Web and Desktop. Each call runs in the CadCraft tab of the calling Session, which the GUI opens on the first call; without a GUI showing the Session the call fails. |
+| `@deepseek-ai/dsh-solidcraft` | `solidcraft_batch`, `solidcraft_body_topology`, `solidcraft_call_command`, `solidcraft_describe_command`, `solidcraft_export`, `solidcraft_find_commands`, `solidcraft_inspect_design`, `solidcraft_measure`, `solidcraft_new_design`, `solidcraft_open`, `solidcraft_redo`, `solidcraft_save`, `solidcraft_screenshot`, `solidcraft_set_parameter`, `solidcraft_undo` | `ctx.tools`, `ctx.fs`, `ctx.workingDirectory`, `a GUI SolidCraft tab following the calling Session` | `tool/call`, `the SolidCraft design in the Session tab`, `model and design files in the working directory`, `tool/result` | - | Enabled through the SolidCraft modelling bundle on Web and Desktop. Each call runs in the SolidCraft tab of the calling Session, which the GUI opens on the first call. When the CadCraft bundle is also enabled, `solidcraft_insert_cadcraft_drawing` brings the CadCraft drawing in as a sketch. |
 | `@deepseek-ai/dsh-experimental-tool-worktree` | `enter_worktree`, `exit_worktree` | `ctx.tools`, `ctx.worktrees`, `a calling Agent` | `tool/call`, `Git branch and checkout`, `workspace-root/change`, `tool/result` | - | Enabled through the Change requests & worktrees bundle on Web and Desktop; other profiles can select the standalone bundle. `enter_worktree` moves the Session into the worktree a name selects in the pool of the checkout it works in, creating a new branch and checkout from a pinned local commit under existing write permissions when none has that name. `exit_worktree` returns the Session to the checkout it came from; the branch and checkout remain. |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
@@ -3283,6 +3284,437 @@ UI state: panels, canvas rect, view, cursor and snap, performance.
 Source: [`packages/experimental/cadcraft/src/tools.ts`](../packages/experimental/cadcraft/src/tools.ts)
 
 Enabled through the CadCraft drafting bundle on Web and Desktop. Each call runs in the CadCraft tab of the calling Session, which the GUI opens on the first call; without a GUI showing the Session the call fails.
+
+<a id="deepseek-aidsh-solidcraft"></a>
+
+## `@deepseek-ai/dsh-solidcraft`
+
+### `solidcraft_batch`
+
+Run commands in order, stopping at the first error. Each step is {command, params}: an engine command id. On an error the steps already run are undone (unless rollback: false). The reply names the failing step (index from 0), its error, every result before it, whether the design really went back (rolled_back), the steps whose changes are in the design (applied) and those never sent (not_run). The usual way to build a part: sketch, draw, dimension, finish, extrude, fillet… in one call. With `dry_run: true`, every step runs and then all changes are rolled back. `report: true` adds what the batch changed, measured before and after. `coalesce_parameters: true` rebuilds once per run of parameter edits.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "commands": {
+      "type": "array",
+      "description": "Steps: [{\"command\": id, \"params\": {...}}, ...]",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "command"
+        ]
+      }
+    },
+    "rollback": {
+      "type": "boolean",
+      "description": "Undo completed steps when one fails (default true)"
+    },
+    "dry_run": {
+      "type": "boolean",
+      "description": "Run all steps, then roll every change back (default false)"
+    },
+    "report": {
+      "type": "boolean",
+      "description": "Add `report`: what the batch changed (default false)"
+    },
+    "coalesce_parameters": {
+      "type": "boolean",
+      "description": "Rebuild once per run of consecutive parameter edits (default false)"
+    }
+  },
+  "required": [
+    "commands"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_body_topology`
+
+The edges (index, midpoint, length, endpoints) and faces (index, name, area, centroid, plane normal, a `point` on the face, and for a cylindrical face its `cylinder`: origin, axis, radius; `surface_type`) of a body. Use an edge midpoint as the [x,y,z] point that picks the edge for fillet and chamfer; a face's point or its name picks the face for the face commands.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "body": {
+      "type": "string",
+      "description": "Body name, e.g. \"Body1\""
+    }
+  },
+  "required": [
+    "body"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_call_command`
+
+Run any SolidCraft command by id (solidcraft_find_commands finds it) with JSON params, exactly as the toolbar does; never opens a dialog. The params are checked against the command's schema first: a mismatch is refused, naming the field, and nothing runs. Lengths are mm; numbers may be expressions ("w / 2", "30 deg"). Feature commands return the feature's id and the bodies it created, changed and removed; sketch commands return the ids they created, usable right away. A failure leaves the design unchanged. Examples: sketch.create {plane: "XY"}; sketch.rectangle.two_point {p0: [0,0], p1: [40,30]}; sketch.circle.center {center: [20,15], radius: 5}; sketch.finish {}; solid.extrude {distance: 20, operation: "cut"}; solid.fillet {edges: [[0,0,10]], radius: 3}; solid.hole {position: [x,y,z], diameter: 6}.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Command id, e.g. \"solid.box\""
+    },
+    "params": {
+      "type": "object",
+      "description": "The command's parameters",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_describe_command`
+
+One command's parameter docs and, for commands with a typed contract, the JSON Schemas (2020-12) of its parameters (`input`) and of a successful result (`output`); null for the others.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Command id, e.g. \"solid.extrude\""
+    }
+  },
+  "required": [
+    "id"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_export`
+
+Export bodies to a workspace file: STEP (.step/.stp), IGES (.iges/.igs), 3MF (.3mf), binary STL (.stl), ASCII STL (format stla), OBJ or GLB (.glb: binary glTF). The format comes from the extension unless given. `path` is relative to the working directory.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Output file in the workspace"
+    },
+    "format": {
+      "type": "string",
+      "description": "Default: from the extension",
+      "enum": [
+        "step",
+        "stp",
+        "iges",
+        "igs",
+        "3mf",
+        "stl",
+        "stla",
+        "obj",
+        "glb"
+      ]
+    },
+    "bodies": {
+      "type": "array",
+      "description": "Body names (default: all)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quality": {
+      "type": "string",
+      "description": "Mesh formats: how closely the mesh follows curved faces (default standard)",
+      "enum": [
+        "standard",
+        "fine",
+        "finest"
+      ]
+    }
+  },
+  "required": [
+    "path"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_find_commands`
+
+Search SolidCraft's commands (sketch, solid, surface, sheet metal, assembly joints, parameters, file, view…) by words. Returns the best matches, each {id, label, doc}: `doc` is the start of its parameter notes (`detail: true` for all of them). Run one with solidcraft_call_command or as a solidcraft_batch step; solidcraft_describe_command gives its full parameter schema.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Words to look for in command ids, labels and notes, e.g. \"fillet\", \"sketch circle\", \"revolute joint\""
+    },
+    "limit": {
+      "type": "integer",
+      "description": "At most this many matches (default 5)"
+    },
+    "detail": {
+      "type": "boolean",
+      "description": "Each match's full parameter notes (default false)"
+    }
+  },
+  "required": [
+    "query"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_inspect_design`
+
+The whole design: user parameters (expression, value, errors), the timeline (features with type, suppressed, rolled back, error, warning), bodies (volume, area, centre of mass, bounding box, face/edge/vertex counts), sketches (curves with ids and coordinates, points, constraints, profiles, degrees of freedom, solve status), the active sketch, selection and undo depth. On a large design keep the reply small with `timeline: "summary"` or false, `bodies: "names"` or false, and `sketches: false`.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "measure": {
+      "type": "boolean",
+      "description": "Measure bodies (default true)"
+    },
+    "sketches": {
+      "type": "boolean",
+      "description": "Full sketch contents (default true; false = summary only)"
+    },
+    "timeline": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "true (default), \"summary\", or false"
+    },
+    "bodies": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "true (default), \"names\", or false"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_measure`
+
+Volume (mm³), surface area (mm²), centre of mass, bounding box and face/edge/vertex counts of one body or all bodies, with totals. With `items` (one or two selections: faces, edges, vertices, sketch curves, profiles): one item's length, area or position, a circle's diameter and radius; two items' min and max distance. `summary: true` keeps one short object per body.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "body": {
+      "type": "string",
+      "description": "Body name (default: all bodies)"
+    },
+    "items": {
+      "type": "array",
+      "description": "One or two selections to measure instead of bodies",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "summary": {
+      "type": "boolean",
+      "description": "Per body only name, volume_mm3, bbox, faces and closed (default false)"
+    },
+    "names_only": {
+      "type": "boolean",
+      "description": "Only each body's name, without measuring (default false)"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_new_design`
+
+Start a new, empty design (unsaved changes to the current one are discarded).
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Design name (default Untitled)"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_open`
+
+Open a workspace file in SolidCraft, replacing the current design: a .sc design (as saved by solidcraft_save), a STEP file (.step/.stp: a new design whose bodies come from the file) or a mesh (.3mf/.stl/.obj/.glb: mesh bodies). `path` is relative to the working directory.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Workspace file to open"
+    }
+  },
+  "required": [
+    "path"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_redo`
+
+Redo the last undone change.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_save`
+
+Save the design, with its timeline and parameters, as a .sc design file in the workspace (relative to the working directory), replacing any file there. solidcraft_open reopens it.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Workspace .sc file"
+    }
+  },
+  "required": [
+    "path"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_screenshot`
+
+Look at the design: a PNG of the SolidCraft tab as the user sees it. `view` first turns the camera to a standard view (iso, home, front, back, top, bottom, left, right, fit). Needs a model that reads images; otherwise use solidcraft_inspect_design or solidcraft_measure.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "view": {
+      "type": "string",
+      "description": "Standard view: iso, home, front, back, top, bottom, left, right, fit"
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_set_parameter`
+
+Create or change a user parameter and re-evaluate the timeline. `value` is a number (mm) or an expression ("40 mm", "width * 2", "30 deg"). Returns the new value, the features recomputed and any features that now fail.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Parameter name"
+    },
+    "value": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "Number or expression"
+    },
+    "unit": {
+      "type": "string",
+      "description": "mm, deg or \"\" (unitless); default from the expression"
+    },
+    "comment": {
+      "type": "string",
+      "description": "Comment shown in the parameters table"
+    }
+  },
+  "required": [
+    "name",
+    "value"
+  ]
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+### `solidcraft_undo`
+
+Undo the last change to the design.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/experimental/solidcraft/src/tools.ts`](../packages/experimental/solidcraft/src/tools.ts)
+
+Enabled through the SolidCraft modelling bundle on Web and Desktop. Each call runs in the SolidCraft tab of the calling Session, which the GUI opens on the first call. When the CadCraft bundle is also enabled, `solidcraft_insert_cadcraft_drawing` brings the CadCraft drawing in as a sketch.
 
 <a id="deepseek-aidsh-experimental-tool-worktree"></a>
 

@@ -55,3 +55,8 @@
 .hidden {
   display: none;
 }
+
+.titleIcon {
+  flex: 0 0 auto;
+  margin-right: 4px;
+}

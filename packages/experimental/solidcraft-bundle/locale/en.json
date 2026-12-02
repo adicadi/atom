@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "SolidCraft modelling",
+    "description": "Open SolidCraft, a parametric 3D CAD app, in a sidebar tab and let the agent sketch, extrude, fillet and drill parts there while you watch, starting from a CadCraft drawing when you have one. The SolidCraft web build (about 87 MB) downloads on first use."
+  }
+}

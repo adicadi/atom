@@ -5,37 +5,24 @@
  * where the web build has no filesystem and the drawing lives in the user's workspace.
  */
 import type { Context } from '@deepseek-ai/cordis'
-import { posix, win32 } from 'node:path'
 import { Buffer } from 'node:buffer'
-import { admitEncodedImages } from '@deepseek-ai/dsh-attachment'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import type { Agent } from '@deepseek-ai/dsh-agent'
+import {
+  admitPng, base64Field, CraftError, readWorkspaceFile, renderImage, requireImageInput, workspaceTarget, writeWorkspaceFile,
+  type JsonObject,
+} from '@deepseek-ai/dsh-craft-embed'
 import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import { defineTool, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
 import type { ParameterSchemaSpec, ToolDefinition, ToolExecution, ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { Agent } from '@deepseek-ai/dsh-agent'
 
-/** JSON object of tool arguments or control-method parameters. */
-export type JsonObject = { [key: string]: JsonValue }
+export type { JsonObject } from '@deepseek-ai/dsh-craft-embed'
 
 /** Run one control method in the calling Agent's CadCraft tab and return its result. */
 export type CadcraftCall = (agent: Agent, method: string, params: JsonObject, signal: AbortSignal) => Promise<JsonValue>
 
-/** A CadCraft failure the model can read and act on; `code` routes it. */
-export class CadcraftError extends HarnessError {
-  /**
-   * @param code - `CADCRAFT_*` failure class, or `MODEL_DOES_NOT_SUPPORT_IMAGES`.
-   * @param message - what failed and what to do next.
-   * @param options - standard `cause` chaining.
-   */
-  constructor(code: string, message: string, options?: ErrorOptions) {
-    super(message, code, options)
-  }
-}
+/** CadCraft failures use the shared embedded-app error; `code` routes them. */
+export { CraftError as CadcraftError } from '@deepseek-ai/dsh-craft-embed'
 
 /** Limits the deployment sets for the file tools. */
 export interface CadcraftToolLimits {
@@ -220,14 +207,10 @@ export function cadcraftTools(ctx: Context, call: CadcraftCall, limits: Cadcraft
     output: { schema: json, render: renderImage },
     async execute(args, exec) {
       const agent = agentOf(exec, tool.name)
-      await requireImageInput(ctx, agent, exec.signal)
+      await requireImageInput(ctx, agent, exec.signal, 'cadcraft_inspect_drawing or cadcraft_query_entities')
       const result = await call(agent, tool.method, args as JsonObject, exec.signal)
       const png = imageData(result)
-      const attachments = ctx.get('attachments')
-      if (attachments === undefined) throw new ToolContextUnavailableError(`${tool.name} requires an attachment store`)
-      const [attachment] = await admitEncodedImages(attachments, [{ data: png.data, mediaType: 'image/png' }])
-      if (attachment === undefined) throw new CadcraftError('CADCRAFT_PROTOCOL', 'The CadCraft image was not stored')
-      return { width: png.width, height: png.height, attachment: { ...attachment } }
+      return await admitPng(ctx, png.data, png.width, png.height)
     },
     presentCall: args => present(tool.name === 'cadcraft_render' ? 'CadCraft: render' : 'CadCraft: screenshot', args as JsonObject),
   }))
@@ -239,12 +222,7 @@ export function cadcraftTools(ctx: Context, call: CadcraftCall, limits: Cadcraft
     async execute(args, exec) {
       const agent = agentOf(exec, 'cadcraft_open')
       const target = await drawingTarget(ctx, agent, args.path, exec.signal)
-      const info = await ctx.fs.stat(target, exec.signal)
-      if (info === undefined || info.type !== 'file') throw new ToolArgsError([`${target.displayPath} is not a file`])
-      if (info.size !== undefined && info.size > limits.maxDrawingBytes) {
-        throw new ToolArgsError([`${target.displayPath} is larger than ${limits.maxDrawingBytes} bytes`])
-      }
-      const bytes = await ctx.fs.readBytes(target, exec.signal, limits.maxDrawingBytes)
+      const bytes = await readWorkspaceFile(ctx, target, limits.maxDrawingBytes, exec.signal)
       const name = target.displayPath.split(/[\\/]/).pop() ?? 'Drawing.dxf'
       await call(agent, 'host.open', { name, data: Buffer.from(bytes).toString('base64') }, exec.signal)
       return { opened: target.displayPath, bytes: bytes.byteLength }
@@ -260,14 +238,11 @@ export function cadcraftTools(ctx: Context, call: CadcraftCall, limits: Cadcraft
       const agent = agentOf(exec, 'cadcraft_save')
       const target = await drawingTarget(ctx, agent, args.path, exec.signal)
       const result = await call(agent, 'engine.execute', { command: 'document.bytes', params: {} }, exec.signal)
-      const data = result !== null && typeof result === 'object' && !Array.isArray(result) ? result.data : undefined
-      if (typeof data !== 'string') throw new CadcraftError('CADCRAFT_PROTOCOL', 'CadCraft returned no drawing bytes')
-      const bytes = Buffer.from(data, 'base64')
+      const bytes = Buffer.from(base64Field(result, 'data'), 'base64')
       if (bytes.byteLength > limits.maxDrawingBytes) {
-        throw new CadcraftError('CADCRAFT_DRAWING_TOO_LARGE', `The drawing is ${bytes.byteLength} bytes, over the ${limits.maxDrawingBytes}-byte limit`)
+        throw new CraftError('CADCRAFT_DRAWING_TOO_LARGE', `The drawing is ${bytes.byteLength} bytes, over the ${limits.maxDrawingBytes}-byte limit`)
       }
-      const policy = ctx.get('sandboxPolicy')?.resolve({ session: agent.session })
-      await ctx.fs.writeBytes(target, bytes, undefined, exec.signal, policy)
+      await writeWorkspaceFile(ctx, agent, target, bytes, exec.signal)
       return { saved: target.displayPath, bytes: bytes.byteLength }
     },
     presentCall: args => present(`CadCraft: save ${args.path}`, args as JsonObject),
@@ -283,14 +258,6 @@ function callTitle(name: string, args: JsonObject): string {
   return `CadCraft: ${name.slice('cadcraft_'.length).replaceAll('_', ' ')}`
 }
 
-/** The image tools' result value: pixel size and the stored image. */
-type ImageValue = { width: number; height: number; attachment: { [K in keyof ImageAttachmentRef]: ImageAttachmentRef[K] } }
-
-function renderImage(_args: unknown, value: JsonValue): ContentBlock[] {
-  const { attachment, ...metadata } = value as ImageValue
-  return [{ type: 'text', text: JSON.stringify(metadata) }, { type: 'image', attachment }]
-}
-
 /**
  * Read the PNG of a `ui.render` or `ui.screenshot` reply.
  * @param result - the control method's result.
@@ -301,22 +268,7 @@ export function imageData(result: JsonValue): { data: string; width: number; hei
     && typeof result.pngBase64 === 'string' && typeof result.width === 'number' && typeof result.height === 'number') {
     return { data: result.pngBase64, width: result.width, height: result.height }
   }
-  throw new CadcraftError('CADCRAFT_PROTOCOL', 'CadCraft returned no PNG image')
-}
-
-async function requireImageInput(ctx: Context, agent: Agent, signal: AbortSignal): Promise<void> {
-  const llm = ctx.get('llm')
-  const routed = agent.session.requestHeader()?.config
-  const provider = routed?.provider ?? agent.options.provider
-  const model = routed?.model ?? agent.options.model
-  if (llm === undefined || provider === undefined || model === undefined) {
-    throw new ToolContextUnavailableError('The model route for CadCraft images could not be resolved')
-  }
-  const info = await llm.resolveModelInfo(provider, model, signal)
-  if (!info.inputModalities?.includes('image')) {
-    throw new CadcraftError('MODEL_DOES_NOT_SUPPORT_IMAGES',
-      `Model "${model}" does not read images; use cadcraft_inspect_drawing or cadcraft_query_entities to check the drawing`)
-  }
+  throw new CraftError('CADCRAFT_PROTOCOL', 'CadCraft returned no PNG image')
 }
 
 /**
@@ -326,18 +278,7 @@ async function requireImageInput(ctx: Context, agent: Agent, signal: AbortSignal
  * @param path - the model's path argument.
  * @param signal - cancels the resolution.
  * @returns the filesystem target.
- * @throws ToolArgsError for another extension or a path outside the working directory.
  */
 export async function drawingTarget(ctx: Context, agent: Agent, path: string, signal: AbortSignal): Promise<FsTarget> {
-  if (!path.toLowerCase().endsWith('.dxf')) throw new ToolArgsError([`path must name a .dxf file; got ${JSON.stringify(path)}`])
-  const cwd = await ctx.workingDirectory.ensure(agent, signal)
-  const target = await ctx.fs.resolve(path, { cwd, signal })
-  // shortcut: lexical containment only; a symlink inside the working directory can still point out.
-  // Rely on the sandbox policy when one is configured.
-  const paths = /^[A-Za-z]:[\\/]|^\\\\/.test(cwd) ? win32 : posix
-  const relative = paths.relative(cwd, ctx.fs.processPath(target))
-  if (relative === '' || relative === '..' || relative.startsWith(`..${paths.sep}`) || paths.isAbsolute(relative)) {
-    throw new ToolArgsError([`path must stay inside the working directory ${cwd}; got ${JSON.stringify(path)}`])
-  }
-  return target
+  return await workspaceTarget(ctx, agent, path, ['.dxf'], signal)
 }
