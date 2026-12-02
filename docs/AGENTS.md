@@ -1,5 +1,7 @@
 # AGENTS.md — The documentation standard
 
+> **Language policy (English-only):** Agents and AI tools MUST NOT read Chinese files or Chinese docs (`README.zh.md`, `*.zh.md`), and MUST NOT create, edit, or maintain Chinese READMEs or Chinese documentation. Work exclusively with English documentation.
+
 This file defines document structure, Markdown tiers, writing rules, and `verify-doc-budgets` ceilings. Use [dsh-doc-writing](../.agents/skills/dsh-doc-writing/SKILL.md) for placement and validation, and [dsh-prose-standard](../.agents/skills/dsh-prose-standard/SKILL.md) for required coverage and editorial judgment; the [archived doc-tiers Agent Note](../.agents/notes/archived/process/2026-07-04-doc-tiers-and-budgets.md) records the historical rationale.
 
 ## Document structure

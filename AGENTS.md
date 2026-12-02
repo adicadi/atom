@@ -1,6 +1,14 @@
 # AGENTS.md
 
-DeepSeek Harness is an all-plugin Cordis agent harness. Read [docs/architecture.md](docs/architecture.md) before changing `packages/`; follow [docs/AGENTS.md](docs/AGENTS.md) for documentation.
+Atom (based on DeepSeek Harness) is an all-plugin Cordis agent harness. Read [docs/architecture.md](docs/architecture.md) before changing `packages/`; follow [docs/AGENTS.md](docs/AGENTS.md) for documentation.
+
+## Language policy (English-only)
+
+Any AI or coding agent working in this repository MUST operate strictly in English:
+
+- **Do NOT read** Chinese files, Chinese documentation, or Chinese READMEs (`README.zh.md`, `*.zh.md`, `*.zh.*`, or Chinese-language sections).
+- **Do NOT create, edit, translate, or maintain** Chinese READMEs or Chinese documentation (`README.zh.md`, `*.zh.md`).
+- Always read and write English documentation (`README.md`, `*.md`) only, and never run `dsh-translate-docs`.
 
 ## Pre-stable APIs and released Session data
 
@@ -182,7 +190,7 @@ Everything compiles under `strict: true` with `noImplicitAny`; every remaining `
 
 Comments and docs state complete contracts and context, not reasoning transcripts. Use direct, concrete terms. Do not use metaphors. Before writing `contract`, `boundary`, or `shape`, ask whether a more exact term names the subject: write `response fields`, `JSON validation`, or `ESM exports` instead of `response shape`, `validation boundary`, or `module shape`. Keep `contract` for preconditions, postconditions, invariants, compatibility promises, and other obligations that callers, callees, implementers, providers, producers, or consumers rely on. Keep a literal process, wire, security, transaction, or lifecycle boundary. Do not narrate control flow or tests, preserve review history, or restate code. Keep behavior, failure, timing, ownership, and safe-use facts; link the rationale. Use [dsh-prose-standard](.agents/skills/dsh-prose-standard/SKILL.md) for decisions. Wire mechanically checkable invariants into an executed top-level gate and prove each changed acceptance path rejects an invalid case. Use narrow, justified exceptions instead of disabling a rule globally.
 
-Docs accompany every code change: update affected README and JSDoc contracts together. Routine bilingual work follows [docs/AGENTS.md](docs/AGENTS.md); only explicit user invocation may run `dsh-translate-docs`. Current-state prose, one physical line per paragraph, one home per fact, and word budgets live there.
+Docs accompany every code change: update affected English README and JSDoc contracts together. Do NOT read, create, or update Chinese READMEs or Chinese docs (`README.zh.md`, `*.zh.md`), and never run `dsh-translate-docs`. Current-state prose, one physical line per paragraph, one home per fact, and word budgets live in [docs/AGENTS.md](docs/AGENTS.md).
 
 ## Editing these instructions
 

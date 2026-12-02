@@ -1,34 +1,18 @@
 # Atom
 
-English | [中文](README.zh.md)
-
-Atom (`atom`) is an open-source agent harness based on DeepSeek Harness.
+Atom (`atom`) is an open-source, plugin-based agent harness adapted from [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
 It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+## Status
 
-## Developer preview
-
-Atom is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+Atom is under active development and iterating rapidly. **Breaking changes may occur between versions.**
 
 Review the [safety notice](SAFETY.md) before running the project.
 
-## Run
+## Run from source
 
-### Run from `npm`
-
-Install `Node.js`, then run:
-
-```sh
-npx @deepseek-ai/dsh web
-```
-
-The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
-
-### Run from source
-
-To run from a repository checkout:
+Clone the repository and build locally (requires Node.js `^24.22.3 || >=26.13.1` and `pnpm`):
 
 ```sh
 git clone https://github.com/adicadi/atom.git
@@ -38,40 +22,34 @@ pnpm run build
 pnpm atom web
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm atom web` uses those built artifacts without rebuilding.
+`pnpm run build` prepares the repository artifacts. `pnpm atom web` starts the Web UI at `http://127.0.0.1:3080` using those built artifacts without rebuilding and opens it in your default browser for a local launch. Pass `--no-open` to run the server without opening a browser. See the [Web UI guide](docs/user/guide/index.md).
 
-## Community and support
+You can also run one-off headless tasks from source (requires `DEEPSEEK_API_KEY` or a configured model provider):
 
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
+```sh
+pnpm atom --profile headless "your task"
+```
 
-## Contributing
+## Branding and package naming
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **User-facing product & CLI:** Branded as **Atom** with the `atom` CLI command (`pnpm atom …` / `atom …`). The `dsh` command remains available as a compatibility alias.
+- **Internal packages:** Workspace packages currently keep their internal `@deepseek-ai/dsh-*` scopes and the DeepSeek LLM API provider intact to preserve monorepo, native addon, and build stability.
 
 ## Development
 
 Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
 
-`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
+`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop.
 
-For agents, follow [AGENTS.md](AGENTS.md).
+## AI agent policy
 
-## Citation
+This repository is maintained in **English only** for AI agents and documentation workflows. Any agent or AI tool working in this codebase must follow [AGENTS.md](AGENTS.md):
 
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
-```
+- Do not read Chinese files or Chinese documentation (`README.zh.md`, `*.zh.md`).
+- Do not create, edit, or maintain Chinese READMEs or Chinese documentation.
 
-## License
+## License and attribution
 
-[MIT](LICENSE)
+[MIT](LICENSE) — based on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) by DeepSeek AI.
 
 Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
