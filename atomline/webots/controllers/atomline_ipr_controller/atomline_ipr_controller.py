@@ -19,12 +19,28 @@ import argparse
 import json
 import math
 import random
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+ATOMLINE_ROOT = Path(__file__).resolve().parents[3]
+if str(ATOMLINE_ROOT) not in sys.path:
+    sys.path.insert(0, str(ATOMLINE_ROOT))
+
+from pipeline import (  # noqa: E402
+    approve_gate1,
+    approve_gate2,
+    default_passport,
+    load_passport,
+    record_learning_lesson,
+    run_process_planner,
+    run_trial_simulation,
+    save_passport,
+)
 
 try:
     from controller import Robot  # type: ignore[import-not-found]
@@ -158,8 +174,11 @@ class AtomLineController:
     def __init__(self, adapter: WebotsIprAdapter) -> None:
         self.adapter = adapter
         self.state = LineState()
+        self.passport = load_passport()
         self.lock = threading.Lock()
         self._last_segment_time = time.time()
+        self._ramp_steps: list[float] = []
+        self._last_ramp_time = 0.0
 
     def _log_event(self, source: str, message: str) -> None:
         self.state.activity_log.insert(0, {
@@ -177,6 +196,12 @@ class AtomLineController:
     def tick(self) -> None:
         with self.lock:
             s = self.state
+            # Execute staged Trial slow-start -> ramp-up speed steps if active
+            now = time.time()
+            if self._ramp_steps and (now - self._last_ramp_time) >= 1.5:
+                self._last_ramp_time = now
+                next_speed = self._ramp_steps.pop(0)
+                s.target_haul_off_speed_m_per_min = max(MIN_HAUL_OFF_M_MIN, min(MAX_HAUL_OFF_M_MIN, next_speed))
             # Smoothly ramp haul-off speed toward target
             s.haul_off_speed_m_per_min += (
                 s.target_haul_off_speed_m_per_min - s.haul_off_speed_m_per_min
@@ -285,7 +310,109 @@ class AtomLineController:
                 },
                 "alerts": alerts,
                 "activity_log": list(s.activity_log),
+                "passport": self.passport,
             }
+
+    def get_passport(self) -> dict[str, Any]:
+        with self.lock:
+            return self.passport
+
+    def reset_passport(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "operator"))
+        with self.lock:
+            self.passport = default_passport()
+            if isinstance(payload.get("order"), dict):
+                self.passport["order"].update(payload["order"])
+            save_passport(self.passport)
+            self._log_event(source, f"Reset Material Passport {self.passport['passport_id']}")
+            return self.passport
+
+    def gate1_approve(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "operator"))
+        approver = str(payload.get("approver", "Design Engineer"))
+        with self.lock:
+            self.passport = approve_gate1(self.passport, approver=approver)
+            self._log_event(source, f"Gate 1 approved by {approver} (Design Check passed)")
+            return self.passport
+
+    def pipeline_plan(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "operator"))
+        throughput = float(payload.get("throughput_kg_per_hr", 300.0))
+        saw_len = payload.get("saw_length_m")
+        with self.lock:
+            if self.passport["stages"]["design_check"]["status"] != "approved":
+                return {"error": "Gate 1 (Design Engineer approval) is required before Process Planner."}
+            self.passport = run_process_planner(
+                self.passport,
+                throughput_kg_per_hr=throughput,
+                saw_length_m=float(saw_len) if saw_len is not None else None,
+            )
+            recipe = self.passport["stages"]["process_planner"]["data"]["recipe"]
+            self._log_event(
+                source,
+                f"Process Planner generated Recipe v0: {recipe['haul_off_speed_m_per_min']} m/min, saw {recipe['saw_length_m']} m, mark '{recipe['marking_text']}'",
+            )
+            return self.passport
+
+    def pipeline_trial(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "operator"))
+        simulate_tweak = bool(payload.get("simulate_v0_tweak", True))
+        with self.lock:
+            if self.passport["stages"]["design_check"]["status"] != "approved":
+                return {"error": "Gate 1 (Design Engineer approval) is required before Trial."}
+            self.passport = run_trial_simulation(self.passport, simulate_v0_tweak=simulate_tweak)
+            trial_data = self.passport["stages"]["trial"]["data"]
+            ramp = list(trial_data["ramp_profile_m_per_min"])
+            final_recipe = trial_data["final_recipe"]
+            # Physically ramp the 3D conveyor from slow start up to final trial speed
+            self._ramp_steps = ramp + [float(final_recipe["haul_off_speed_m_per_min"])]
+            self._last_ramp_time = 0.0
+            self.state.haul_off_speed_m_per_min = ramp[0]
+            self.state.target_haul_off_speed_m_per_min = ramp[0]
+            self.state.screw_rpm = float(final_recipe["screw_rpm"])
+            self.state.outer_diameter_mm = float(final_recipe["outer_diameter_mm"])
+            self.state.nominal_wall_mm = float(final_recipe["nominal_wall_mm"])
+            self.state.target_wall_mm = float(final_recipe["target_wall_mm"])
+            self._log_event(
+                source,
+                f"Trial run completed ({len(self.passport['stages']['trial']['rounds'])} rounds, final {final_recipe['version']} @ {final_recipe['haul_off_speed_m_per_min']} m/min, simulated lab PASS) — ready for Gate 2",
+            )
+            return self.passport
+
+    def gate2_approve(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "operator"))
+        approver = str(payload.get("approver", "QA Head"))
+        with self.lock:
+            if self.passport["stages"]["trial"]["status"] not in ("done", "approved"):
+                return {"error": "Trial must pass before Gate 2 (QA Head approval)."}
+            self.passport = approve_gate2(self.passport, approver=approver)
+            golden = self.passport["stages"]["production"]["data"]["golden_recipe"]
+            # Load locked Golden Recipe onto live 3D production line
+            s = self.state
+            s.order_id = str(golden["order_id"])
+            s.outer_diameter_mm = float(golden["outer_diameter_mm"])
+            s.nominal_wall_mm = float(golden["nominal_wall_mm"])
+            s.target_wall_mm = float(golden["target_wall_mm"])
+            s.screw_rpm = float(golden["screw_rpm"])
+            s.target_haul_off_speed_m_per_min = max(
+                MIN_HAUL_OFF_M_MIN, min(MAX_HAUL_OFF_M_MIN, float(golden["haul_off_speed_m_per_min"]))
+            )
+            s.injected_wall_drift_mm = 0.0
+            s.injected_defect = None
+            self._log_event(
+                source,
+                f"Gate 2 approved by {approver} — locked Golden Recipe {golden['version']} ({golden['order_id']}) onto live 3D line",
+            )
+            return self.passport
+
+    def pipeline_learn(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "operator"))
+        report = self.get_shift_report()
+        with self.lock:
+            self.passport = record_learning_lesson(self.passport, report)
+            lesson = self.passport["stages"]["learning"]["data"]["latest_lesson"]["lesson"]
+            self._log_event(source, f"Learning saved to knowledge base: {lesson}")
+            return self.passport
 
     def load_recipe(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self.lock:
@@ -422,6 +549,8 @@ def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
                 self._send_json(200, ctrl.get_telemetry())
             elif self.path == "/shift-report":
                 self._send_json(200, ctrl.get_shift_report())
+            elif self.path == "/passport":
+                self._send_json(200, ctrl.get_passport())
             else:
                 self._send_json(404, {"error": "not found"})
 
@@ -437,6 +566,18 @@ def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
                 self._send_json(200, ctrl.load_recipe(payload))
             elif self.path == "/command":
                 self._send_json(200, ctrl.apply_command(payload))
+            elif self.path == "/passport/reset":
+                self._send_json(200, ctrl.reset_passport(payload))
+            elif self.path == "/pipeline/gate1-approve":
+                self._send_json(200, ctrl.gate1_approve(payload))
+            elif self.path == "/pipeline/plan":
+                self._send_json(200, ctrl.pipeline_plan(payload))
+            elif self.path == "/pipeline/trial":
+                self._send_json(200, ctrl.pipeline_trial(payload))
+            elif self.path == "/pipeline/gate2-approve":
+                self._send_json(200, ctrl.gate2_approve(payload))
+            elif self.path == "/pipeline/learn":
+                self._send_json(200, ctrl.pipeline_learn(payload))
             else:
                 self._send_json(404, {"error": "not found"})
 

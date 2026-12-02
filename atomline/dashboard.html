@@ -519,7 +519,88 @@
       overflow-wrap: anywhere;
     }
 
+    /* 7-stage Material Passport progress bar */
+    .pipeline-bar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stage-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stage-pill.approved, .stage-pill.done {
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .stage-pill.running {
+      border-color: var(--accent);
+      background: var(--surface-raised);
+    }
+
+    .stage-pill.placeholder {
+      border-style: dashed;
+      border-color: var(--border-strong);
+    }
+
+    .stage-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stage-pill.approved .stage-status,
+    .stage-pill.done .stage-status {
+      color: var(--ok);
+    }
+
+    .stage-pill.running .stage-status {
+      color: var(--accent);
+    }
+
+    .passport-summary {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .passport-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      overflow-wrap: anywhere;
+    }
+
     @media (max-width: 1120px) {
+      .pipeline-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
       .workspace-grid {
         grid-template-columns: 1fr;
       }
@@ -529,6 +610,9 @@
     }
 
     @media (max-width: 560px) {
+      .pipeline-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
       .app-shell {
         padding: 16px;
       }
@@ -576,6 +660,16 @@
         <span class="status-item">Robot <strong id="robot">idle</strong></span>
       </div>
     </header>
+
+    <section class="pipeline-bar" id="pipelineBar" aria-label="Material Passport 7-stage pipeline">
+      <div class="stage-pill placeholder"><span class="stage-name">1. Research</span><span class="stage-status">placeholder</span></div>
+      <div class="stage-pill placeholder"><span class="stage-name">2. CAD</span><span class="stage-status">placeholder</span></div>
+      <div class="stage-pill"><span class="stage-name">3. Design Check</span><span class="stage-status">done</span></div>
+      <div class="stage-pill"><span class="stage-name">4. Process Planner</span><span class="stage-status">pending</span></div>
+      <div class="stage-pill"><span class="stage-name">5. Trial</span><span class="stage-status">pending</span></div>
+      <div class="stage-pill"><span class="stage-name">6. Production</span><span class="stage-status">pending</span></div>
+      <div class="stage-pill"><span class="stage-name">7. Learning</span><span class="stage-status">pending</span></div>
+    </section>
 
     <main class="workspace-grid">
       <div class="left-col">
@@ -647,6 +741,26 @@
       </div>
 
       <div class="right-col">
+        <section class="panel" aria-label="Material Passport gates and trial runner">
+          <div class="panel-header">
+            <h2 class="panel-title">Pipeline gates and trial runner</h2>
+            <span id="passportId" class="kpi-meta">MP</span>
+          </div>
+          <div class="control-group">
+            <div class="control-row">
+              <button type="button" id="btnGate1" class="primary" onclick="postPipeline('/pipeline/gate1-approve', {})">Gate 1: Approve design</button>
+              <button type="button" id="btnPlan" onclick="postPipeline('/pipeline/plan', {throughput_kg_per_hr: 300})">Run Process Planner (v0)</button>
+              <button type="button" id="btnTrial" onclick="postPipeline('/pipeline/trial', {simulate_v0_tweak: true})">Run Trial (v0 to v1)</button>
+              <button type="button" id="btnGate2" class="primary" onclick="postPipeline('/pipeline/gate2-approve', {})">Gate 2: Lock Golden Recipe</button>
+              <button type="button" id="btnLearn" onclick="postPipeline('/pipeline/learn', {})">Save Learning lesson</button>
+              <button type="button" onclick="postPipeline('/passport/reset', {})">Reset passport</button>
+            </div>
+          </div>
+          <div id="passportSummary" class="passport-summary">
+            <div>Waiting for Gate 1 approval to run Process Planner</div>
+          </div>
+        </section>
+
         <section class="panel" aria-label="Live alerts and recommendations">
           <div class="panel-header">
             <h2 class="panel-title">Alerts and recommendations</h2>
@@ -726,6 +840,24 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
+        await refreshTelemetry();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function postPipeline(path, body) {
+      try {
+        const res = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (data.error) {
+          document.getElementById('passportSummary').innerHTML =
+            `<div style="color:var(--warn)">${data.error}</div>`;
+        }
         await refreshTelemetry();
       } catch (err) {
         console.error(err);
@@ -838,6 +970,47 @@
               <span class="activity-msg">${e.message}</span>
             </div>
           `).join('');
+        }
+
+        // Render 7-stage Material Passport bar and summary
+        if (d.passport && d.passport.stages) {
+          const stg = d.passport.stages;
+          document.getElementById('passportId').textContent = d.passport.passport_id || 'MP';
+          const order = [
+            ['research', '1. Research'],
+            ['cad', '2. CAD'],
+            ['design_check', '3. Design Check'],
+            ['process_planner', '4. Process Planner'],
+            ['trial', '5. Trial'],
+            ['production', '6. Production'],
+            ['learning', '7. Learning'],
+          ];
+          document.getElementById('pipelineBar').innerHTML = order.map(([key, label]) => {
+            const s = (stg[key] && stg[key].status) || 'pending';
+            return `<div class="stage-pill ${s}"><span class="stage-name">${label}</span><span class="stage-status">${s}</span></div>`;
+          }).join('');
+
+          const lines = [];
+          const pp = stg.process_planner && stg.process_planner.data;
+          if (pp && pp.recipe) {
+            lines.push(`<div>Recipe <strong>${pp.recipe.version}</strong>: ${pp.recipe.haul_off_speed_m_per_min} m/min (${pp.recipe.throughput_kg_per_hr} kg/hr), saw ${pp.recipe.saw_length_m} m</div>`);
+            lines.push(`<div class="passport-code">${pp.recipe.marking_text}</div>`);
+          }
+          const tr = stg.trial && stg.trial.data;
+          if (tr) {
+            const rounds = stg.trial.rounds || [];
+            const last = rounds[rounds.length - 1];
+            const labOk = tr.lab_tests && tr.lab_tests.hydrostatic_pressure_test && tr.lab_tests.hydrostatic_pressure_test.passed;
+            lines.push(`<div>Trial (${rounds.length} rounds, final <strong>${tr.final_recipe.version}</strong> @ ${tr.final_recipe.haul_off_speed_m_per_min} m/min): simulated hydrostatic test <strong>${labOk ? 'PASS' : 'FAIL'}</strong></div>`);
+          }
+          const lr = stg.learning && stg.learning.data && stg.learning.data.latest_lesson;
+          if (lr) {
+            lines.push(`<div><strong>Next-order lesson:</strong> ${lr.lesson}</div>`);
+          }
+          if (!lines.length) {
+            lines.push('<div>Approve Gate 1 to run Process Planner (Research and CAD use teammate placeholders)</div>');
+          }
+          document.getElementById('passportSummary').innerHTML = lines.join('');
         }
       } catch {
         document.getElementById('connDot').classList.add('offline');

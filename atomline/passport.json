@@ -1,0 +1,99 @@
+{
+  "passport_id": "MP-20261202-110-PN16",
+  "order": {
+    "order_id": "ORD-110-PN16",
+    "outer_diameter_mm": 110.0,
+    "pressure_bar": 16.0,
+    "design_life_years": 50,
+    "target_cost_reduction_pct": 10.0,
+    "saw_length_m": 6.0
+  },
+  "stages": {
+    "research": {
+      "status": "placeholder",
+      "owner": "teammate-research",
+      "placeholder": true,
+      "data": {
+        "material_grade": "PE100-Blend-15R",
+        "standard": "ISO 4427 / ISO 4065",
+        "sdr": 11.0,
+        "min_wall_mm": 10.0,
+        "shrinkage_pct": 2.6,
+        "required_tests": [
+          "Hydrostatic pressure test (20C / 100h, simulated)",
+          "Melt flow rate (MFR)",
+          "Density & carbon black dispersion"
+        ],
+        "citations": [
+          "[placeholder: attach Feynman/Tavily ISO 4427 citations]"
+        ]
+      }
+    },
+    "cad": {
+      "status": "placeholder",
+      "owner": "teammate-cadcraft",
+      "placeholder": true,
+      "data": {
+        "dxf_path": "[placeholder: tooling_110mm_sdr11.dxf]",
+        "pipe_od_mm": 110.0,
+        "nominal_wall_mm": 10.0,
+        "die_outer_diameter_mm": 123.2,
+        "mandrel_diameter_mm": 100.2,
+        "die_mandrel_gap_mm": 11.5,
+        "vacuum_sizing_sleeve_id_mm": 112.86,
+        "bom": [
+          "Die head bushing 123.2 mm",
+          "Mandrel pin 100.2 mm",
+          "Vacuum calibration sleeve 112.86 mm"
+        ]
+      }
+    },
+    "design_check": {
+      "status": "done",
+      "gate": "Gate 1 (Design Engineer)",
+      "approved_by": null,
+      "retries": 0,
+      "data": {
+        "passed": true,
+        "checks": [
+          {
+            "item": "ISO 4065 min wall & SDR 11",
+            "passed": true,
+            "detail": "10.00 mm verified"
+          },
+          {
+            "item": "Die/mandrel draw-down gap",
+            "passed": true,
+            "detail": "11.50 mm (1.15x)"
+          },
+          {
+            "item": "Vacuum sleeve thermal shrinkage",
+            "passed": true,
+            "detail": "112.86 mm (+2.6%)"
+          }
+        ]
+      }
+    },
+    "process_planner": {
+      "status": "pending",
+      "data": null
+    },
+    "trial": {
+      "status": "pending",
+      "gate": "Gate 2 (QA Head)",
+      "approved_by": null,
+      "rounds": [],
+      "data": null
+    },
+    "production": {
+      "status": "pending",
+      "golden_recipe_locked": false,
+      "data": null
+    },
+    "learning": {
+      "status": "pending",
+      "data": null
+    }
+  },
+  "updated_at": "2026-12-02T12:16:13Z"
+}

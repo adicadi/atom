@@ -1,69 +1,88 @@
 ---
 name: atomline
-description: Run the AtomLine HDPE pipe factory workflow (ISO 4065 pipe design, parametric CAD tooling, Golden Recipe loading, live telemetry monitoring, resin-saving haul-off adjustments, robotic scrap rejection, order changeovers, and shift reports) connected to the Webots ipr_factory.wbt HTTP bridge at http://127.0.0.1:8765. Use whenever the user asks about pipe orders, extrusion line telemetry, wall thickness optimization, factory faults, order changeovers, or shift reports.
+description: Run the AtomLine 7-stage HDPE pipe factory pipeline (Material Passport, Research & CAD placeholders, Design Check Gate 1, Process Planner mass-balance Recipe v0, Trial Runner v0->v1 with slow-start ramp-up and simulated lab tests, QA Gate 2 Golden Recipe lock, live 3D Production monitoring, and Learning knowledge base) connected to http://127.0.0.1:8765. Use whenever the user asks about pipe orders, Material Passport stages, Process Planner, Trial runs, extrusion telemetry, wall thickness optimization, factory faults, order changeovers, or shift reports.
 ---
 
-# AtomLine — HDPE Pipe Factory Copilot
+# AtomLine — 7-Stage HDPE Pipe Factory Orchestrator
 
-Use this workflow whenever the user mentions an HDPE pipe order, extrusion line telemetry, wall thickness drift, surface defects, order changeover, or shift reports.
+Chain: `1. Research (placeholder) -> 2. CAD (placeholder) -> 3. Design Check [Gate 1] -> 4. Process Planner -> 5. Trial (v0->v1) [Gate 2] -> 6. Production -> 7. Learning`.
+
+All stages share one **Material Passport** at `GET http://127.0.0.1:8765/passport`. Stages 1 (`research`) and 2 (`cad`) currently hold placeholder data until the Research + CadCraft team merges their outputs.
 
 ## Core rules
 
-1. **Deterministic math only:** Never calculate ISO wall thickness, SDR, tolerances, CAD tooling dimensions, or resin cost in your head. Always run `python3 atomline/pipe_engineering.py`.
-2. **Enforce human approval gates:**
-   - **Gate 1 (Design & CAD Tooling):** Present the calculated ISO 4065 spec, tolerances, economics, and CAD tooling dimensions (die OD, mandrel OD, die gap, vacuum sizing sleeve) and ask the user to approve before proceeding.
-   - **Gate 2 (Golden Recipe):** Present the starting extrusion recipe and ask the user to approve before posting to `POST http://127.0.0.1:8765/recipe`.
-   - **Production Actuation (Advisory mode):** Before sending `set_haul_off_speed` or `reject_part` with `"approved": true`, state the current telemetry, expected resin/quality impact, and wait for explicit operator approval unless the line is in `closed_loop` mode.
-3. **Safety stays on the PLC/controller:** Never attempt to bypass speed bounds (`0.4–2.5 m/min`) or disable safety interlocks.
-4. **Tag your actions:** Include `"source": "atom"` in `POST /recipe` and `POST /command` payloads so the live dashboard at `http://127.0.0.1:8765` highlights actions performed by Atom.
+1. **Deterministic math only:** Never invent ISO wall thickness, SDR, tolerances, CAD tooling dimensions, or mass-balance haul-off speeds in your head. Always run `python3 /Users/adicadi/Aditya/Projects/deepseek-harness/atomline/pipe_engineering.py` or the `/pipeline/*` endpoints.
+2. **Enforce human gates strictly:**
+   - **Gate 1 (Design Engineer):** Before calling `/pipeline/gate1-approve` or `/pipeline/plan`, summarize the Design Check items (ISO 4065 wall/SDR, die gap, shrinkage sleeve) and wait for explicit user approval.
+   - **Gate 2 (QA Head):** After `/pipeline/trial`, present the trial rounds (`v0 -> v1`), clearly state that hydrostatic/MFR/carbon-black lab tests are **simulated**, and wait for explicit user approval before calling `/pipeline/gate2-approve` to lock the Golden Recipe.
+   - **Production Actuation (Advisory mode):** Before sending `set_haul_off_speed` or `reject_part` with `"approved": true`, explain the telemetry alert and resin/quality impact, and wait for operator approval unless the line is in `closed_loop` mode.
+3. **Tag every call with `"source": "atom"`** so the live 3D dashboard (`http://127.0.0.1:8765`) highlights your actions in blue in the Activity Log.
 
-## Commands & HTTP endpoints (`http://127.0.0.1:8765`)
+## 7-Stage Orchestrator Playbook
 
-### Step 1 & 2 — Calculate ISO design, CAD tooling, and starting recipe
+### Inspect current Material Passport
 ```sh
-python3 /Users/adicadi/Aditya/Projects/deepseek-harness/atomline/pipe_engineering.py --od 110 --pressure 16 --life 50 --cost-reduction 10
+curl -s http://127.0.0.1:8765/passport
 ```
-Flags: `--od <mm>`, `--pressure <bar>`, `--life <years>`, `--cost-reduction <pct>`, `--crack-resistant`, `--no-recycled`.
 
-### Step 3 — Load locked Golden Recipe / Order changeover
+### Stage 1 & 2 — Research & CAD (Placeholders)
+- Read `stages.research` and `stages.cad` from `/passport` (or run `python3 /Users/adicadi/Aditya/Projects/deepseek-harness/atomline/pipe_engineering.py --od 110 --pressure 16 --life 50 --cost-reduction 10` for custom orders).
+- To start a new order passport:
 ```sh
-curl -s -X POST http://127.0.0.1:8765/recipe \
+curl -s -X POST http://127.0.0.1:8765/passport/reset \
   -H 'Content-Type: application/json' \
-  -d '{"source":"atom","order_id":"ORD-110-PN16","outer_diameter_mm":110,"nominal_wall_mm":10.0,"target_wall_mm":10.28,"screw_rpm":51.9,"haul_off_speed_m_per_min":1.18}'
+  -d '{"source":"atom","order":{"order_id":"ORD-110-PN16","outer_diameter_mm":110,"pressure_bar":16,"saw_length_m":6}}'
 ```
 
-### Step 4 — Inspect live telemetry & alerts
+### Stage 3 — Design Check & Gate 1 (Design Engineer)
+- Verify `stages.design_check.data.checks` against the ISO 4065 calculator.
+- Ask the user for **Gate 1 approval**, then record it:
 ```sh
-curl -s http://127.0.0.1:8765/telemetry
+curl -s -X POST http://127.0.0.1:8765/pipeline/gate1-approve \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"atom","approver":"Design Engineer"}'
 ```
 
-### Step 4 — Apply approved line commands
-- Adjust haul-off speed (saves resin by keeping wall thickness close to minimum tolerance):
+### Stage 4 — Process Planner (`Recipe v0`)
+- Computes mass-balance haul-off speed (`throughput_kg_per_hr` -> `m/min`), screw RPM, saw length (`6 m` / `12 m`), ISO pipe marking string (`ATOMLINE PE100-...`), and Trial Plan, automatically applying any prior Learning offset from `atomline/knowledge_base.json`:
+```sh
+curl -s -X POST http://127.0.0.1:8765/pipeline/plan \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"atom","throughput_kg_per_hr":300,"saw_length_m":6}'
+```
+
+### Stage 5 — Trial Runner (`v0 -> v1`) & Gate 2 (QA Head)
+- Runs slow-start -> ramp-up on the 3D factory, executes `v0 -> v1` auto-tweak if needed, and runs **simulated** hydrostatic pressure / MFR / carbon-black lab checks:
+```sh
+curl -s -X POST http://127.0.0.1:8765/pipeline/trial \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"atom","simulate_v0_tweak":true}'
+```
+- Present the trial report (explicitly noting lab tests are simulated) and ask the user for **Gate 2 QA approval**, then lock the **Golden Recipe** onto the live 3D production line:
+```sh
+curl -s -X POST http://127.0.0.1:8765/pipeline/gate2-approve \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"atom","approver":"QA Head"}'
+```
+
+### Stage 6 — Live 3D Production Monitoring & Control
+- Read live telemetry (`GET http://127.0.0.1:8765/telemetry`) and shift summary (`GET http://127.0.0.1:8765/shift-report`).
+- Apply operator-approved speed tweaks or robotic scrap rejection:
 ```sh
 curl -s -X POST http://127.0.0.1:8765/command \
   -H 'Content-Type: application/json' \
   -d '{"source":"atom","action":"set_haul_off_speed","value":1.28,"approved":true}'
 ```
-- Command IPR robot arm to divert defective segment to scrap bin:
 ```sh
 curl -s -X POST http://127.0.0.1:8765/command \
   -H 'Content-Type: application/json' \
   -d '{"source":"atom","action":"reject_part","approved":true}'
 ```
-- Switch deployment mode (`shadow`, `advisory`, or `closed_loop`):
-```sh
-curl -s -X POST http://127.0.0.1:8765/command \
-  -H 'Content-Type: application/json' \
-  -d '{"source":"atom","action":"set_mode","mode":"advisory"}'
-```
-- Demo fault injection / clearing:
-```sh
-curl -s -X POST http://127.0.0.1:8765/command \
-  -H 'Content-Type: application/json' \
-  -d '{"source":"atom","action":"inject_fault","wall_drift_mm":0.85}'
-```
 
-### Step 5 — Fetch Shift Report
+### Stage 7 — Learning Loop (Next-Order Knowledge Base)
+- At the end of a run, capture shift lessons into `atomline/knowledge_base.json` so the next order's Process Planner improves automatically:
 ```sh
-curl -s http://127.0.0.1:8765/shift-report
+curl -s -X POST http://127.0.0.1:8765/pipeline/learn \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"atom"}'
 ```
