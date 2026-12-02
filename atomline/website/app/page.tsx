@@ -4,13 +4,13 @@ import Nav from "@/components/Nav";
 import AtomField from "@/components/AtomField";
 import StationChain from "@/components/StationChain";
 import Passport from "@/components/Passport";
-import LiveLine from "@/components/LiveLine";
+import Image from "next/image";
 import { Button, Label, SectionHead } from "@/components/ui";
 
 // Shape of one entry in content/evals.json. Missing or null values render as "Results updating".
 type Eval = { setup: string; risksCaught?: string | number | null; costPerRun?: string | number | null; latency?: string | number | null };
 
-const { hero, intro, problem, how, live, market, proof, openModels, responsible, team, footer } = site;
+const { hero, intro, problem, how, demo, live, market, proof, openModels, responsible, team, footer } = site;
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function Home() {
@@ -124,6 +124,37 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Product walkthrough */}
+        <section id="demo" aria-labelledby="demo-title" className="border-t border-line py-20 md:py-28">
+          <div className="wrap">
+            <SectionHead id="demo-title" label={demo.label} heading={demo.heading} intro={demo.intro} />
+            <ol className="mt-14 space-y-16 md:mt-20 md:space-y-24">
+              {demo.steps.map((s, i) => (
+                <li key={s.title} className="grid gap-6 md:grid-cols-12 md:gap-10">
+                  <div className="md:col-span-4">
+                    <p className="t-mono text-[12px] text-muted">
+                      {pad(i)} / {pad(demo.steps.length - 1)}
+                    </p>
+                    <h3 className="t-h3 mt-3">{s.title}</h3>
+                    <p className="mt-4 leading-[1.5]">{s.text}</p>
+                  </div>
+                  <figure className="md:col-span-8">
+                    <Image
+                      src={s.image}
+                      alt={s.alt}
+                      width={2000}
+                      height={1125}
+                      sizes="(min-width: 768px) 66vw, 100vw"
+                      className="h-auto w-full rounded-[10px] border border-line shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)]"
+                    />
+                  </figure>
+                </li>
+              ))}
+            </ol>
+            <p className="t-label mt-12 text-muted">{demo.note}</p>
+          </div>
+        </section>
+
         {/* Live line */}
         <section id="live-line" aria-labelledby="live-title" className="bg-ink py-20 text-white md:py-28">
           <div className="wrap">
@@ -139,7 +170,12 @@ export default function Home() {
               <p className="t-lead text-on-ink md:col-span-5 md:self-end lg:col-span-4 lg:col-start-9">{live.intro}</p>
             </div>
             <div className="mt-12 md:mt-16">
-              <LiveLine />
+              <iframe
+                src="/factory.html"
+                title={live.simTitle}
+                loading="lazy"
+                className="block h-[880px] w-full rounded-[10px] border-0 bg-white"
+              />
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
               <p className="t-label text-on-ink">{live.disclaimer}</p>

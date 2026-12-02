@@ -67,8 +67,7 @@ export default function Nav() {
           </a>
           <a
             href={site.links.demo}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(/^https?:\/\//.test(site.links.demo) && { target: "_blank", rel: "noopener noreferrer" })}
             className={`inline-flex h-9 items-center gap-2 rounded-[8px] px-3.5 text-[14px] font-medium transition-colors duration-300 active:translate-y-px ${
               light ? "bg-white text-ink hover:bg-ink hover:text-white" : "bg-accent text-white hover:bg-ink"
             }`}

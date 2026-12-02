@@ -9,8 +9,8 @@ export const site = {
     "AtomLine's agents research, design, test and run production, so new orders reach stable output in days, not weeks, with less material and less scrap.",
 
   links: {
-    // The DeepSeek Harness web app (`pnpm dsh web`, port 3080 by default); set NEXT_PUBLIC_HARNESS_URL at build time for another address.
-    demo: process.env.NEXT_PUBLIC_HARNESS_URL ?? "http://127.0.0.1:3080/",
+    // The product walkthrough below; set NEXT_PUBLIC_HARNESS_URL at build time to send it to a hosted Atom instead.
+    demo: process.env.NEXT_PUBLIC_HARNESS_URL ?? "#demo",
     contact: "mailto:hello@example.com?subject=AtomLine", // PLACEHOLDER: real inbox
     evaluation: "", // PLACEHOLDER: URL of the full evaluation. Empty hides the link.
   },
@@ -130,32 +130,44 @@ export const site = {
     },
   },
 
+  demo: {
+    label: "The product",
+    heading: "One order, from chat to factory floor.",
+    intro: "Screens from Atom, our agent workspace, taking one order through three stations. You chat; the agent does the work in the apps beside you.",
+    steps: [
+      {
+        title: "Order to drawing",
+        text: "You describe the part. The agent drafts it in CadCraft, live in the sidebar: outline, bore and holes on the right layers, saved as a DXF.",
+        image: "/product/1-cadcraft-2d-drawing.jpg",
+        alt: "Atom chat beside CadCraft, showing a 120 by 80 mm mounting plate with a centre bore and four corner holes",
+      },
+      {
+        title: "Drawing to 3D part",
+        text: "The same agent brings the drawing into SolidCraft and builds the solid part, with every step on an editable timeline.",
+        image: "/product/2-solidcraft-3d-part.jpg",
+        alt: "SolidCraft showing the extruded 3D mounting plate with its bore and holes, the model browser and the history timeline",
+      },
+      {
+        title: "Recipe to production",
+        text: "AtomLine takes the approved recipe to the line and watches it: wall thickness, haul-off speed, scrap and resin saved, in one dashboard.",
+        image: "/product/3-atomline-3d-factory.jpg",
+        alt: "Atom chat beside the AtomLine 3D factory dashboard showing the extrusion line, wall thickness, haul-off speed, good and scrap counts and resin saved",
+      },
+    ],
+    note: "Screens from Atom running locally. The factory line and its data are simulated.",
+  },
+
   live: {
     label: "Live line",
     example: "Example line: HDPE pipe extrusion",
-    heading: "Watch the line catch a defect.",
+    heading: "Run the line yourself.",
     intro:
-      "Every few seconds a camera spots a wall fault. The agent explains it and proposes a fix. You decide.",
-    stations: ["Extruder", "Die", "Vacuum tank", "Cooling", "Haul-off", "Printer", "Saw"],
-    camera: "Camera 1",
-    alert: {
-      title: "Camera 1: wall thicker at 3 o'clock.",
-      cause: "Likely die off-centre.",
-      fix: "Suggested: adjust die centring.",
-      approve: "Approve",
-      reject: "Reject",
-      approved: "Fix applied. Wall back in spec.",
-      rejected: "Rejected. Logged for the operator to inspect.",
-      waiting: "Line running. No open alerts.",
-      crossSection: "Pipe cross-section with a thicker wall on the right side",
-    },
-    resinLabel: "Resin saved this shift",
-    resinStartKg: 184,
+      "Our line simulation, running in your browser: an HDPE pipe extruder with live wall thickness, speed and defect checks. Approve Gate 1 and take the order through planning, trial and production.",
+    simTitle: "AtomLine simulation of an HDPE pipe extrusion line",
     disclaimer: "Simulated line and data, for demonstration.",
     demoButton: "Open the full live demo",
-    figureLabel:
-      "Animated extrusion line: extruder, die, vacuum tank, cooling, haul-off, printer and saw, with pipe moving left to right and a camera above the line.",
   },
+
 
   market: {
     label: "Where we start",
