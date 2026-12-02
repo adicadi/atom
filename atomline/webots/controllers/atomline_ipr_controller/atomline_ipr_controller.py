@@ -44,6 +44,7 @@ from pipeline import (  # noqa: E402
     run_process_planner,
     run_trial_simulation,
     save_passport,
+    submit_cad_design,
 )
 
 try:
@@ -342,6 +343,21 @@ class AtomLineController:
             self._log_event(source, f"Reset Material Passport {self.passport['passport_id']}")
             return self.passport
 
+    def submit_cad(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "atom"))
+        with self.lock:
+            self.passport = submit_cad_design(self.passport, payload)
+            cad_data = self.passport["stages"]["cad"]["data"]
+            dc = self.passport["stages"]["design_check"]
+            # Immediately sync 3D factory pipe OD & wall spec to the submitted CAD model
+            self.state.outer_diameter_mm = float(cad_data["pipe_od_mm"])
+            self.state.nominal_wall_mm = float(cad_data["nominal_wall_mm"])
+            self.state.target_wall_mm = round(self.state.nominal_wall_mm + 0.28, 2)
+            self.state.order_id = str(self.passport["order"]["order_id"])
+            status_label = "Design Check PASS (ready for Gate 1)" if dc["data"]["passed"] else f"Design Check RETRY: {dc['data']['feedback']}"
+            self._log_event(source, f"Linked {cad_data['tool']} CAD ({cad_data['pipe_od_mm']} mm OD, {cad_data['nominal_wall_mm']} mm wall) -> {status_label}")
+            return self.passport
+
     def gate1_approve(self, payload: dict[str, Any]) -> dict[str, Any]:
         source = str(payload.get("source", "operator"))
         approver = str(payload.get("approver", "Design Engineer"))
@@ -588,6 +604,8 @@ def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
                 self._send_json(200, ctrl.apply_command(payload))
             elif self.path == "/passport/reset":
                 self._send_json(200, ctrl.reset_passport(payload))
+            elif self.path == "/passport/cad":
+                self._send_json(200, ctrl.submit_cad(payload))
             elif self.path == "/pipeline/gate1-approve":
                 self._send_json(200, ctrl.gate1_approve(payload))
             elif self.path == "/pipeline/plan":
