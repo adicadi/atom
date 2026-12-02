@@ -9,7 +9,8 @@ export const site = {
     "AtomLine's agents research, design, test and run production, so new orders reach stable output in days, not weeks, with less material and less scrap.",
 
   links: {
-    demo: "#live-line", // PLACEHOLDER: URL of the full live demo. While it starts with "#", the "Open the full live demo" button is hidden.
+    // The DeepSeek Harness web app (`pnpm dsh web`, port 3080 by default); set NEXT_PUBLIC_HARNESS_URL at build time for another address.
+    demo: process.env.NEXT_PUBLIC_HARNESS_URL ?? "http://127.0.0.1:3080/",
     contact: "mailto:hello@example.com?subject=AtomLine", // PLACEHOLDER: real inbox
     evaluation: "", // PLACEHOLDER: URL of the full evaluation. Empty hides the link.
   },

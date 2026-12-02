@@ -30,6 +30,7 @@ export function Button({
   return (
     <a
       href={href}
+      {...(/^https?:\/\//.test(href) && { target: "_blank", rel: "noopener noreferrer" })}
       className={`inline-flex h-11 items-center gap-2 rounded-[8px] px-5 text-[15px] font-medium tracking-[-0.01em] transition-colors duration-300 active:translate-y-px ${variants[variant]} ${className}`}
     >
       {children}
