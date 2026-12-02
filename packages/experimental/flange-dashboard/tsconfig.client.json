@@ -1,0 +1,22 @@
+{
+  "extends": "../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
+  },
+  "include": [
+    "src/client",
+    "src/css-modules.d.ts"
+  ],
+  "references": [
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../client/ui-renderer" },
+    { "path": "../../client/ui-sidebar-browser/tsconfig.client.json" },
+    { "path": "../../client/ui-sidebar-right" },
+    { "path": "../../client/ui-slots" },
+    { "path": "../../client/ui-tool" },
+    { "path": "../../core/session" },
+    { "path": "../../util/brand" }
+  ]
+}

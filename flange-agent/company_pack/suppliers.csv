@@ -1,0 +1,18 @@
+# FICTIONAL supplier price list, 2026-Q4 (EUR, excl. VAT)
+item_id,supplier,category,spec,unit,price_eur,lead_time_days,min_order,note
+SUP-PL-001,Stahlhandel Nord (fictional),plate,P265GH EN 10028-2 3.1 t=15-60,kg,1.62,10,500 kg,cut-to-size +0.15 EUR/kg
+SUP-PL-002,Stahlhandel Nord (fictional),plate,P355GH EN 10028-2 3.1 t=25-100,kg,1.85,10,500 kg,
+SUP-PL-003,Inox Partner (fictional),plate,1.4404 EN 10028-7 3.1 t=10-60,kg,6.10,21,200 kg,
+SUP-PL-004,Inox Partner (fictional),plate,1.4462 EN 10028-7 3.1 t=10-50,kg,9.40,28,200 kg,
+SUP-PL-005,Stahlhandel Nord (fictional),plate,16Mo3 EN 10028-2 3.1 t=20-60,kg,2.65,14,500 kg,
+SUP-PL-006,Baustahl Direkt (fictional),plate,S235JR EN 10025-2 2.2 t=10-40,kg,1.05,5,1000 kg,3.1 +0.08 EUR/kg
+SUP-BO-001,Schraubenwerk Ost (fictional),bolting,M16x80 8.8 HDG stud + 2 nuts,pcs,1.35,3,100,
+SUP-BO-002,Schraubenwerk Ost (fictional),bolting,M20x90 8.8 HDG stud + 2 nuts,pcs,2.10,3,100,
+SUP-BO-003,Schraubenwerk Ost (fictional),bolting,M24x110 8.8 HDG stud + 2 nuts,pcs,3.40,3,50,
+SUP-BO-004,Schraubenwerk Ost (fictional),bolting,M16x80 A4-70 stud + 2 nuts,pcs,3.90,5,50,
+SUP-BO-005,Schraubenwerk Ost (fictional),bolting,5/8-11UNC x 3.5in ASTM A193 B7 stud + 2 A194 2H nuts,pcs,2.60,7,50,
+SUP-GA-001,DichtTech (fictional),gasket,EN 1514-1 IBC fibre 2 mm DN50 PN40,pcs,2.20,2,10,
+SUP-GA-002,DichtTech (fictional),gasket,EN 1514-1 IBC fibre 2 mm DN100 PN16,pcs,3.40,2,10,
+SUP-GA-003,DichtTech (fictional),gasket,EN 1514-2 spiral wound SS/graphite DN100 PN40,pcs,14.80,5,5,
+SUP-GA-004,DichtTech (fictional),gasket,EN 1514-1 IBC PTFE 3 mm DN50 PN40,pcs,6.90,5,10,
+SUP-IN-001,Pruefdienst Mitte (fictional),inspection,EN 10204 3.2 third-party inspection,order,450,10,1,

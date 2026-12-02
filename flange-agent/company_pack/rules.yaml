@@ -1,0 +1,137 @@
+# Nordwerk Flanschtechnik GmbH (FICTIONAL) - internal engineering rules, rev. 2026-03
+company:
+  name: Nordwerk Flanschtechnik GmbH (FICTIONAL)
+  disclaimer: Fictional sample rules for demonstration. Not engineering advice.
+
+safety:
+  # Allowable plate stress S = Rp0.2(T) / plate_yield_safety_factor
+  plate_yield_safety_factor: 1.5
+  # UG-34 flat cover factor for bolted blind flanges (sketches j/k)
+  ug34_C_factor: 0.3
+  # Solid plate, no welds
+  joint_efficiency: 1.0
+
+bolting:
+  # Allowable bolt stress = Rp0.2 * temperature_derating / bolt_yield_safety_factor
+  bolt_yield_safety_factor: 2.5
+  property_classes:
+    "8.8":
+      standard: ISO 898-1
+      rp02_mpa_d_le_16: 640
+      rp02_mpa_d_gt_16: 660
+      max_temp_c: 300
+      temperature_derating: {"100": 0.94, "200": 0.88, "250": 0.84}
+    "10.9":
+      standard: ISO 898-1
+      rp02_mpa_d_le_16: 940
+      rp02_mpa_d_gt_16: 940
+      max_temp_c: 300
+      temperature_derating: {"100": 0.94, "200": 0.88, "250": 0.84}
+    "A4-70":
+      standard: ISO 3506-1 (stainless)
+      rp02_mpa_d_le_16: 450
+      rp02_mpa_d_gt_16: 450
+      max_temp_c: 400
+      temperature_derating: {"100": 0.85, "200": 0.78, "300": 0.72}
+    "B7":
+      standard: ASTM A193 B7 (adapter / inch bolting)
+      rp02_mpa_d_le_16: 725
+      rp02_mpa_d_gt_16: 725
+      max_temp_c: 400
+      temperature_derating: {"100": 0.95, "200": 0.9, "300": 0.85}
+
+geometry:
+  # hole edge to OD >= max(factor * hole diameter, absolute mm)
+  min_edge_ligament_factor: 0.4
+  min_edge_ligament_mm: 6
+  # ligament between any two holes >= max(factor * larger hole diameter, absolute mm)
+  min_hole_ligament_factor: 0.5
+  min_hole_ligament_mm: 8
+  # radial clearance from raised face edge to hole edge
+  min_raised_face_to_hole_mm: 1.0
+  # stock plate must be >= finished thickness + 2 x this
+  machining_allowance_per_face_mm: 1.5
+  cutting_allowance_on_diameter_mm: 10
+  hole_fit: ISO 273 between fine and coarse series; medium preferred
+
+gaskets:
+  fiber_sheet_2mm: {max_temp_c: 250, note: "non-asbestos compressed fibre; ASME asbestos-sheet m/y used as proxy unless manufacturer data is recorded"}
+  fiber_sheet_3mm: {max_temp_c: 250}
+  ptfe_sheet_3mm: {max_temp_c: 200}
+  epdm_sheet_3mm: {max_temp_c: 120}
+  spiral_wound_ss_graphite: {max_temp_c: 450, note: "needs Ra 3.2-6.3 sealing face"}
+  metal_jacketed_soft_steel: {max_temp_c: 450}
+
+media:
+  water:
+    keywords: [water, cooling water, process water, hot water, potable, glycol]
+    fluid_group: 2
+    corrosion_allowance_mm: {carbon: 1.0, stainless: 0.0}
+    allowed_materials: {P265GH: {}, P355GH: {}, S235JR: {}, "1.4404": {}, "1.4571": {}, "1.4462": {}}
+    allowed_gaskets: [fiber_sheet_2mm, fiber_sheet_3mm, epdm_sheet_3mm, ptfe_sheet_3mm, spiral_wound_ss_graphite]
+  steam:
+    keywords: [steam, condensate, saturated steam, superheated]
+    fluid_group: 2
+    corrosion_allowance_mm: {carbon: 1.0, stainless: 0.0}
+    allowed_materials: {P265GH: {}, P355GH: {}, 16Mo3: {}, "1.4404": {}, "1.4571": {}}
+    allowed_gaskets: [fiber_sheet_2mm, fiber_sheet_3mm, spiral_wound_ss_graphite, metal_jacketed_soft_steel]
+  compressed_air:
+    keywords: [compressed air, instrument air, air, nitrogen, inert gas, argon]
+    fluid_group: 2
+    corrosion_allowance_mm: {carbon: 0.5, stainless: 0.0}
+    allowed_materials: {S235JR: {}, P265GH: {}, P355GH: {}, "1.4404": {}}
+    allowed_gaskets: [fiber_sheet_2mm, fiber_sheet_3mm, epdm_sheet_3mm, ptfe_sheet_3mm, spiral_wound_ss_graphite]
+  natural_gas:
+    keywords: [natural gas, methane, fuel gas, biogas]
+    fluid_group: 1
+    corrosion_allowance_mm: {carbon: 1.0, stainless: 0.0}
+    allowed_materials: {P265GH: {}, P355GH: {}}
+    allowed_gaskets: [fiber_sheet_2mm, spiral_wound_ss_graphite]
+  seawater:
+    keywords: [seawater, sea water, brine, salt water, offshore cooling]
+    fluid_group: 2
+    corrosion_allowance_mm: {carbon: 3.0, stainless: 0.0}
+    allowed_materials: {"1.4462": {}, "1.4404": {max_temp_c: 25}}
+    allowed_gaskets: [epdm_sheet_3mm, ptfe_sheet_3mm, fiber_sheet_2mm]
+  hydraulic_oil:
+    keywords: [hydraulic oil, lube oil, lubricating oil, hydraulic, mineral oil]
+    fluid_group: 2
+    corrosion_allowance_mm: {carbon: 0.5, stainless: 0.0}
+    allowed_materials: {S235JR: {}, P265GH: {}, P355GH: {}, "1.4404": {}}
+    allowed_gaskets: [fiber_sheet_2mm, fiber_sheet_3mm, spiral_wound_ss_graphite]
+  caustic_cleaning:
+    keywords: [caustic, sodium hydroxide, naoh, cip, cleaning solution, lye]
+    fluid_group: 1
+    corrosion_allowance_mm: {carbon: 3.0, stainless: 0.0}
+    allowed_materials: {"1.4404": {}, "1.4571": {}}
+    allowed_gaskets: [ptfe_sheet_3mm, epdm_sheet_3mm]
+
+material_restrictions:
+  S235JR:
+    max_pressure_bar: 16
+    max_temp_c: 120
+    fluid_group_1_allowed: false
+    note: "Structural steel, not a pressure-equipment grade - company allows it only for non-hazardous group 2 media up to 16 bar and 120 C."
+
+certificates:
+  # EN 10204 inspection documents
+  default_required: EN 10204 3.1
+  pressure_threshold_bar_for_3_1: 0
+  costs:
+    EN 10204 2.2: {per_order_eur: 15, per_piece_eur: 0}
+    EN 10204 3.1: {per_order_eur: 60, per_piece_eur: 4}
+    EN 10204 3.2: {per_order_eur: 480, per_piece_eur: 10}
+
+cost:
+  sales_margin: 0.25
+  max_unit_cost_eur_without_approval: 1500
+
+drawing:
+  edge_break: break all sharp edges 0.5-1 x 45°
+  sheet: model space 1:1, mm
+
+tolerances:
+  general: ISO 2768-mK
+  bolt_circle_position_mm: 0.5
+  sealing_face_ra_um: {fiber: "3.2-12.5", ptfe: "3.2-6.3", elastomer: "3.2-12.5", spiral_wound: "3.2-6.3"}
+  thickness: "+1.0 / -0 mm"

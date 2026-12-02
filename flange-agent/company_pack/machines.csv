@@ -1,0 +1,8 @@
+# FICTIONAL machine list and shop rates (EUR/h incl. operator)
+machine_id,name,process,rate_eur_per_h,max_diameter_mm,max_thickness_mm,max_thickness_stainless_mm,stainless_ok,ref_speed_mm_per_min,ref_thickness_mm,stainless_speed_factor,pierce_min,setup_min,mrr_carbon_cm3_min,mrr_stainless_cm3_min,handling_min,finish_pass_min,feed_carbon_mm_min,feed_stainless_mm_min,per_hole_min
+CUT-PL1,Plasma cutting table 400 A,cutting,95,,50,40,yes,1500,20,0.8,0.5,15,,,,,,,
+CUT-WJ1,Waterjet 6000 bar,cutting,140,,150,150,yes,180,20,1.0,1.0,20,,,,,,,
+CNC-T1,CNC lathe D600,turning,85,600,120,120,yes,,,,,30,90,45,6,4,,,
+CNC-VT1,Vertical turret lathe D1250,turning,115,1250,250,250,yes,,,,,45,150,70,12,6,,,
+CNC-D1,CNC machining centre (drilling),drilling,78,800,150,150,yes,,,,,20,,,4,,110,50,0.4
+RAD-D1,Radial drill D1600,drilling,62,1600,250,250,yes,,,,,25,,,8,,70,35,0.8

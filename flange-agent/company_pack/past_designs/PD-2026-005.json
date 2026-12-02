@@ -1,0 +1,68 @@
+{
+  "job_id": "PD-2026-005",
+  "date": "2026-02-17",
+  "customer": "Offshore Kühlung AS (fictional)",
+  "fictional": true,
+  "status": "delivered",
+  "spec": {
+    "flange_type": "blind",
+    "standard_basis": "EN 1092-1 Type 05",
+    "dn": 150,
+    "pn": 16,
+    "design_pressure_bar": 10,
+    "design_temperature_c": 35,
+    "medium": "seawater",
+    "material": "1.4462",
+    "outer_diameter_mm": 285,
+    "thickness_mm": 24,
+    "bolt_circle_mm": 240,
+    "bolt_hole_count": 8,
+    "bolt_hole_diameter_mm": 22,
+    "bolt_size": "M20",
+    "bolt_property_class": "8.8",
+    "sealing_face": {
+      "form": "B1",
+      "raised_face_diameter_mm": 212,
+      "raised_face_height_mm": 3,
+      "finish_ra_um": 6.3
+    },
+    "gasket": {
+      "type": "epdm_sheet_3mm",
+      "standard": "EN 1514-1 IBC",
+      "inner_diameter_mm": 169,
+      "outer_diameter_mm": 218,
+      "thickness_mm": 2.0
+    },
+    "corrosion_allowance_mm": 0.0,
+    "center_bore_diameter_mm": 0.0,
+    "adapter_pattern": null,
+    "tolerances": {
+      "general": "ISO 2768-mK",
+      "bolt_circle_position_mm": 0.5,
+      "thickness_mm": "+1.0/-0"
+    },
+    "finish": {
+      "general_ra_um": 12.5,
+      "coating": "none",
+      "marking": "EN 1092-1 marking + heat no."
+    },
+    "certificate": "EN 10204 3.1",
+    "quantity": 3
+  },
+  "check_summary": {
+    "standard_conformance": "pass",
+    "plate_thickness": "pass",
+    "bolt_load": "pass",
+    "geometry_rules": "pass",
+    "material_check": "pass",
+    "cost": "pass",
+    "intake_consistency": "n/a"
+  },
+  "plate_t_required_mm": 15.78,
+  "unit_cost_eur": 202.36,
+  "unit_price_quoted_eur": 252.95,
+  "lessons_learned": [
+    "1.4404 limited to 25 C in seawater by company rule - duplex 1.4462 used.",
+    "Duplex plate lead time 4 weeks if not in stock."
+  ]
+}

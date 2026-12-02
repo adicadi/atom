@@ -1,0 +1,67 @@
+{
+  "job_id": "PD-2025-003",
+  "date": "2025-01-20",
+  "customer": "Druckluft Service GmbH (fictional)",
+  "fictional": true,
+  "status": "delivered",
+  "spec": {
+    "flange_type": "blind",
+    "standard_basis": "EN 1092-1 Type 05",
+    "dn": 200,
+    "pn": 10,
+    "design_pressure_bar": 10,
+    "design_temperature_c": 40,
+    "medium": "compressed air",
+    "material": "P265GH",
+    "outer_diameter_mm": 340,
+    "thickness_mm": 28,
+    "bolt_circle_mm": 295,
+    "bolt_hole_count": 8,
+    "bolt_hole_diameter_mm": 22,
+    "bolt_size": "M20",
+    "bolt_property_class": "8.8",
+    "sealing_face": {
+      "form": "B1",
+      "raised_face_diameter_mm": 268,
+      "raised_face_height_mm": 3,
+      "finish_ra_um": 6.3
+    },
+    "gasket": {
+      "type": "fiber_sheet_3mm",
+      "standard": "EN 1514-1 IBC",
+      "inner_diameter_mm": 220,
+      "outer_diameter_mm": 273,
+      "thickness_mm": 2.0
+    },
+    "corrosion_allowance_mm": 0.5,
+    "center_bore_diameter_mm": 0.0,
+    "adapter_pattern": null,
+    "tolerances": {
+      "general": "ISO 2768-mK",
+      "bolt_circle_position_mm": 0.5,
+      "thickness_mm": "+1.0/-0"
+    },
+    "finish": {
+      "general_ra_um": 12.5,
+      "coating": "none",
+      "marking": "EN 1092-1 marking + heat no."
+    },
+    "certificate": "EN 10204 3.1",
+    "quantity": 4
+  },
+  "check_summary": {
+    "standard_conformance": "pass",
+    "plate_thickness": "pass",
+    "bolt_load": "pass",
+    "geometry_rules": "pass",
+    "material_check": "pass",
+    "cost": "pass",
+    "intake_consistency": "n/a"
+  },
+  "plate_t_required_mm": 17.66,
+  "unit_cost_eur": 114.29,
+  "unit_price_quoted_eur": 142.86,
+  "lessons_learned": [
+    "S235JR requested; 3.1 stock only up to 30 mm, finished 28 mm would need 31 mm plate - switched to P265GH."
+  ]
+}

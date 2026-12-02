@@ -1,0 +1,67 @@
+{
+  "job_id": "PD-2025-014",
+  "date": "2025-04-08",
+  "customer": "Molkerei Alpenblick (fictional)",
+  "fictional": true,
+  "status": "delivered",
+  "spec": {
+    "flange_type": "blind",
+    "standard_basis": "EN 1092-1 Type 05",
+    "dn": 50,
+    "pn": 16,
+    "design_pressure_bar": 10,
+    "design_temperature_c": 80,
+    "medium": "caustic cleaning solution (NaOH)",
+    "material": "1.4404",
+    "outer_diameter_mm": 165,
+    "thickness_mm": 24,
+    "bolt_circle_mm": 125,
+    "bolt_hole_count": 4,
+    "bolt_hole_diameter_mm": 18,
+    "bolt_size": "M16",
+    "bolt_property_class": "8.8",
+    "sealing_face": {
+      "form": "B1",
+      "raised_face_diameter_mm": 102,
+      "raised_face_height_mm": 3,
+      "finish_ra_um": 6.3
+    },
+    "gasket": {
+      "type": "epdm_sheet_3mm",
+      "standard": "EN 1514-1 IBC",
+      "inner_diameter_mm": 61,
+      "outer_diameter_mm": 107,
+      "thickness_mm": 2.0
+    },
+    "corrosion_allowance_mm": 0.0,
+    "center_bore_diameter_mm": 0.0,
+    "adapter_pattern": null,
+    "tolerances": {
+      "general": "ISO 2768-mK",
+      "bolt_circle_position_mm": 0.5,
+      "thickness_mm": "+1.0/-0"
+    },
+    "finish": {
+      "general_ra_um": 12.5,
+      "coating": "none",
+      "marking": "EN 1092-1 marking + heat no."
+    },
+    "certificate": "EN 10204 3.1",
+    "quantity": 40
+  },
+  "check_summary": {
+    "standard_conformance": "pass",
+    "plate_thickness": "pass",
+    "bolt_load": "pass",
+    "geometry_rules": "pass",
+    "material_check": "pass",
+    "cost": "pass",
+    "intake_consistency": "n/a"
+  },
+  "plate_t_required_mm": 18.17,
+  "unit_cost_eur": 64.33,
+  "unit_price_quoted_eur": 80.41,
+  "lessons_learned": [
+    "CIP caustic is fluid group 1 by company rule; only 1.4404/1.4571 and PTFE/EPDM gaskets allowed."
+  ]
+}

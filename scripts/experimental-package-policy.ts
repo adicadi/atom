@@ -16,6 +16,7 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/craft-embed': '@deepseek-ai/dsh-craft-embed',
   'packages/experimental/solidcraft': '@deepseek-ai/dsh-solidcraft',
   'packages/experimental/solidcraft-bundle': '@deepseek-ai/dsh-solidcraft-bundle',
+  'packages/experimental/flange-dashboard': '@deepseek-ai/dsh-flange-dashboard',
   'packages/experimental/cua-bundle': '@deepseek-ai/dsh-cua-bundle',
   'packages/experimental/cua-macos': '@deepseek-ai/dsh-cua-macos',
   'packages/experimental/cua-mcp': '@deepseek-ai/dsh-cua-mcp',

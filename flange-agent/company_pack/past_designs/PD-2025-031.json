@@ -1,0 +1,75 @@
+{
+  "job_id": "PD-2025-031",
+  "date": "2025-09-11",
+  "customer": "Pumpen Handel Süd (fictional)",
+  "fictional": true,
+  "status": "delivered",
+  "spec": {
+    "flange_type": "adapter",
+    "standard_basis": "EN 1092-1 Type 05",
+    "dn": 100,
+    "pn": 16,
+    "design_pressure_bar": 10,
+    "design_temperature_c": 40,
+    "medium": "water",
+    "material": "P265GH",
+    "outer_diameter_mm": 235,
+    "thickness_mm": 24,
+    "bolt_circle_mm": 180,
+    "bolt_hole_count": 8,
+    "bolt_hole_diameter_mm": 18,
+    "bolt_size": "M16",
+    "bolt_property_class": "8.8",
+    "sealing_face": {
+      "form": "B1",
+      "raised_face_diameter_mm": 158,
+      "raised_face_height_mm": 3,
+      "finish_ra_um": 6.3
+    },
+    "gasket": {
+      "type": "fiber_sheet_2mm",
+      "standard": "EN 1514-1 IBC",
+      "inner_diameter_mm": 115,
+      "outer_diameter_mm": 162,
+      "thickness_mm": 2.0
+    },
+    "corrosion_allowance_mm": 1.0,
+    "center_bore_diameter_mm": 0.0,
+    "adapter_pattern": {
+      "standard": "ASME B16.5 Class 150 NPS 4",
+      "bolt_circle_mm": 190.5,
+      "bolt_hole_count": 8,
+      "bolt_hole_diameter_mm": 19.0,
+      "bolt_size": "5/8",
+      "bolt_property_class": "B7",
+      "angular_offset_deg": 22.5
+    },
+    "tolerances": {
+      "general": "ISO 2768-mK",
+      "bolt_circle_position_mm": 0.5,
+      "thickness_mm": "+1.0/-0"
+    },
+    "finish": {
+      "general_ra_um": 12.5,
+      "coating": "none",
+      "marking": "EN 1092-1 marking + heat no."
+    },
+    "certificate": "EN 10204 3.1",
+    "quantity": 6
+  },
+  "check_summary": {
+    "standard_conformance": "warn",
+    "plate_thickness": "pass",
+    "bolt_load": "pass",
+    "geometry_rules": "pass",
+    "material_check": "pass",
+    "cost": "pass",
+    "intake_consistency": "n/a"
+  },
+  "plate_t_required_mm": 18.77,
+  "unit_cost_eur": 88.74,
+  "unit_price_quoted_eur": 110.92,
+  "lessons_learned": [
+    "EN K180 8xD18 + ASME BC190.5 8xD19.1: offset ASME pattern by 22.5 deg to keep ligament; OD raised to 235 mm for edge distance."
+  ]
+}

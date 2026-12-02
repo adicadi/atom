@@ -65,6 +65,7 @@
     { "path": "./packages/session/message-quotes" },
     { "path": "./packages/experimental/cadcraft/tsconfig.client.json" },
     { "path": "./packages/experimental/solidcraft/tsconfig.client.json" },
+    { "path": "./packages/experimental/flange-dashboard/tsconfig.client.json" },
     { "path": "./packages/experimental/client-ui-cot-translation/tsconfig.client.json" },
     { "path": "./packages/client/product-analytics/tsconfig.client.json" },
     { "path": "./packages/shared-texture/shared-texture/tsconfig.client.json" },
