@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from part_geometry import part_from_dxf
 from pipe_engineering import PipeOrder, calculate_pipe_design
 from research import run_pipe_research
 
@@ -211,8 +212,53 @@ def run_research_stage(
     return passport
 
 
+def submit_plate_part(passport: dict[str, Any], cad_payload: dict[str, Any]) -> dict[str, Any]:
+    """Attach a flat plate part (CadCraft DXF + thickness) to the passport for the 3D Part view.
+
+    The ISO 4065 pipe checks do not apply to a plate, so Design Check records only that the
+    geometry loaded. Pipe order fields and tooling dimensions are left unchanged.
+    """
+    dxf_path = str(cad_payload["dxf_path"])
+    part = part_from_dxf(dxf_path, float(cad_payload["thickness_mm"]), cad_payload.get("name"))
+    tool_name = str(cad_payload.get("tool", "solidcraft"))
+    min_x, min_y, max_x, max_y = part["bbox_mm"]
+    summary = (
+        f"{part['name']}: {max_x - min_x:.0f} x {max_y - min_y:.0f} x {part['thickness_mm']:g} mm, "
+        f"{len(part['holes'])} holes, {len(part['cutouts'])} cut-outs, {part['volume_mm3']:.0f} mm3"
+    )
+    passport["stages"]["cad"] = {
+        "status": "done",
+        "owner": tool_name,
+        "placeholder": False,
+        "data": {
+            "tool": tool_name,
+            "cad_file_path": str(cad_payload.get("cad_file_path", dxf_path)),
+            "dxf_path": dxf_path,
+            "part_type": "plate",
+            "part": part,
+            "bom": [summary],
+        },
+    }
+    passport["stages"]["design_check"] = {
+        "status": "done",
+        "gate": "Gate 1 (Design Engineer)",
+        "approved_by": None,
+        "retries": int(passport["stages"]["design_check"].get("retries", 0)),
+        "data": {
+            "passed": True,
+            "checks": [{"item": "Part geometry loaded", "passed": True, "detail": summary}],
+            "feedback": None,
+            "note": "ISO 4065 pipe checks do not apply to a plate part.",
+        },
+    }
+    save_passport(passport)
+    return passport
+
+
 def submit_cad_design(passport: dict[str, Any], cad_payload: dict[str, Any]) -> dict[str, Any]:
     """Attach real SolidCraft 3D / CadCraft 2D dimensions to the passport and run Design Check."""
+    if cad_payload.get("part_type") == "plate":
+        return submit_plate_part(passport, cad_payload)
     order_cfg = passport["order"]
     od_mm = float(cad_payload.get("pipe_od_mm", order_cfg.get("outer_diameter_mm", 110.0)))
     pressure_bar = float(cad_payload.get("pressure_bar", order_cfg.get("pressure_bar", 16.0)))

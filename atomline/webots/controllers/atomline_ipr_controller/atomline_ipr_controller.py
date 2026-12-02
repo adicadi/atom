@@ -376,6 +376,9 @@ class AtomLineController:
             self.passport = submit_cad_design(self.passport, payload)
             cad_data = self.passport["stages"]["cad"]["data"]
             dc = self.passport["stages"]["design_check"]
+            if cad_data.get("part_type") == "plate":
+                self._log_event(source, f"Linked {cad_data['tool']} plate part: {cad_data['bom'][0]}")
+                return self.passport
             # Immediately sync 3D factory pipe OD & wall spec to the submitted CAD model
             self.state.outer_diameter_mm = float(cad_data["pipe_od_mm"])
             self.state.nominal_wall_mm = float(cad_data["nominal_wall_mm"])
