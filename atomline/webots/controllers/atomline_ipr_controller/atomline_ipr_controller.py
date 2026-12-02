@@ -31,6 +31,10 @@ ATOMLINE_ROOT = Path(__file__).resolve().parents[3]
 if str(ATOMLINE_ROOT) not in sys.path:
     sys.path.insert(0, str(ATOMLINE_ROOT))
 
+from industrial_3d_datasets import (  # noqa: E402
+    INDUSTRIAL_3D_CATALOG,
+    generate_pipe_point_cloud,
+)
 from pipeline import (  # noqa: E402
     approve_gate1,
     approve_gate2,
@@ -317,6 +321,17 @@ class AtomLineController:
         with self.lock:
             return self.passport
 
+    def get_pointcloud(self) -> dict[str, Any]:
+        with self.lock:
+            s = self.state
+            return generate_pipe_point_cloud(
+                outer_diameter_mm=s.outer_diameter_mm,
+                measured_wall_mm=s.measured_wall_mm,
+                target_wall_mm=s.target_wall_mm,
+                ovality_mm=s.measured_ovality_mm,
+                defect_type=s.defect_type,
+            )
+
     def reset_passport(self, payload: dict[str, Any]) -> dict[str, Any]:
         source = str(payload.get("source", "operator"))
         with self.lock:
@@ -552,6 +567,10 @@ def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
                 self._send_json(200, ctrl.get_shift_report())
             elif self.path == "/passport":
                 self._send_json(200, ctrl.get_passport())
+            elif self.path == "/pointcloud":
+                self._send_json(200, ctrl.get_pointcloud())
+            elif self.path == "/datasets":
+                self._send_json(200, {"source": "https://github.com/jonathanwvd/awesome-industrial-datasets", "datasets": INDUSTRIAL_3D_CATALOG})
             else:
                 self._send_json(404, {"error": "not found"})
 

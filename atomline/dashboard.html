@@ -687,7 +687,10 @@
               <button type="button" class="seg-btn" data-cam="gauge">Gauge</button>
               <button type="button" class="seg-btn" data-cam="robot">Sorting cell</button>
             </div>
-            <button type="button" id="motionToggle" class="btn btn-sm" aria-pressed="false">Pause 3D</button>
+            <div class="action-row">
+              <button type="button" id="pcToggle" class="btn btn-sm" aria-pressed="true">3D point cloud: On</button>
+              <button type="button" id="motionToggle" class="btn btn-sm" aria-pressed="false">Pause 3D</button>
+            </div>
           </div>
 
           <div class="stage-box">
@@ -699,6 +702,7 @@
               <span class="hud-tag">OD <strong id="hudOd">110 mm</strong></span>
               <span class="hud-tag">Wall <strong id="hudWall">10.28 mm</strong></span>
               <span class="hud-tag">Belt <strong id="hudBelt">1.18 m/min</strong></span>
+              <span class="hud-tag">3D-AD score <strong id="hudScore">0.00</strong></span>
             </div>
           </div>
         </section>
@@ -1009,6 +1013,8 @@
     const canvas = document.getElementById('factoryCanvas');
     const fallback = document.getElementById('viewportFallback');
     const motionBtn = document.getElementById('motionToggle');
+    const pcBtn = document.getElementById('pcToggle');
+    let showPointCloud = true;
 
     function syncMotionButton() {
       const paused = window.__ATOMLINE_STATE__.paused;
@@ -1019,6 +1025,11 @@
     motionBtn.addEventListener('click', () => {
       window.__ATOMLINE_STATE__.paused = !window.__ATOMLINE_STATE__.paused;
       syncMotionButton();
+    });
+    pcBtn.addEventListener('click', () => {
+      showPointCloud = !showPointCloud;
+      pcBtn.textContent = showPointCloud ? '3D point cloud: On' : '3D point cloud: Off';
+      pcBtn.setAttribute('aria-pressed', String(showPointCloud));
     });
 
     try {
@@ -1176,6 +1187,46 @@
       gaugeRing.position.set(0.0, 1.35, 0);
       gaugeRing.castShadow = true;
       scene.add(gaugeRing);
+
+      // 3b. Live 3D-ADAM / IEC3D-AD Point-Cloud Scanner Overlay around Gauge Ring
+      const pcGeom = new THREE.BufferGeometry();
+      const pcMat = new THREE.PointsMaterial({ size: 0.045, vertexColors: true, sizeAttenuation: true });
+      const pointCloudMesh = new THREE.Points(pcGeom, pcMat);
+      scene.add(pointCloudMesh);
+
+      async function refreshPointCloud() {
+        pointCloudMesh.visible = showPointCloud;
+        if (!showPointCloud) return;
+        try {
+          const pc = await (await fetch('/pointcloud')).json();
+          const pts = pc.points || [];
+          const pos = new Float32Array(pts.length * 3);
+          const col = new Float32Array(pts.length * 3);
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            pos[i * 3] = p.x;
+            pos[i * 3 + 1] = p.y;
+            pos[i * 3 + 2] = p.z;
+            // Color by 3D deviation (teal = in-spec, amber = drift, crimson = localized 3D defect)
+            if (p.dev_mm >= 1.1) {
+              col[i * 3] = 0.86; col[i * 3 + 1] = 0.15; col[i * 3 + 2] = 0.15;
+            } else if (p.dev_mm >= 0.45) {
+              col[i * 3] = 0.85; col[i * 3 + 1] = 0.47; col[i * 3 + 2] = 0.02;
+            } else {
+              col[i * 3] = 0.06; col[i * 3 + 1] = 0.46; col[i * 3 + 2] = 0.43;
+            }
+          }
+          pcGeom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          pcGeom.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          pcGeom.computeBoundingSphere();
+          const scoreEl = document.getElementById('hudScore');
+          if (scoreEl) scoreEl.textContent = Number(pc.anomaly_score || 0).toFixed(2);
+        } catch (_err) {
+          // Point-cloud polling retries on next interval.
+        }
+      }
+      refreshPointCloud();
+      setInterval(refreshPointCloud, 1500);
 
       // 4. Haul-Off Caterpillar Conveyor + Rollers
       const conveyorBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 1.05), chassisMat);
