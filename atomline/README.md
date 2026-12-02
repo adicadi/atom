@@ -8,17 +8,23 @@ AtomLine connects **Atom** to Webots' premade **`ipr_factory.wbt`** production l
 - `webots/controllers/atomline_ipr_controller/atomline_ipr_controller.py` — Webots Python controller for `ipr_factory.wbt` that also exposes a local HTTP bridge (`http://127.0.0.1:8765`) for Atom. Supports both live Webots execution and `--standalone` digital-twin mode.
 - `demo_run.py` — End-to-end demo script exercising order design, recipe loading, wall-thickness drift recovery, robotic scrap rejection, order changeover, and shift reporting.
 
-## Quick start (no Webots required)
+## Quick start (one command)
 
-Terminal 1 — start the controller bridge in standalone digital-twin mode:
+Launch both the AtomLine Factory Dashboard (`http://127.0.0.1:8765`) and Atom Web UI (`http://127.0.0.1:3080`) together:
+
+```sh
+pnpm atomline
+```
+
+*(If Webots `ipr_factory.wbt` is already running on port `8765`, `pnpm atomline` automatically reuses it.)*
+
+Then chat naturally in Atom—the `.agents/skills/atomline/SKILL.md` skill teaches Atom all ISO engineering commands, Gate 1/Gate 2 approvals, and factory bridge endpoints automatically.
+
+### Manual standalone test
 
 ```sh
 python3 atomline/webots/controllers/atomline_ipr_controller/atomline_ipr_controller.py --standalone
-```
-
-Terminal 2 — run the end-to-end demo:
-
-```sh
+# in another terminal:
 python3 atomline/demo_run.py
 ```
 

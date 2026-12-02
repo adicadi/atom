@@ -81,6 +81,7 @@ class LineState:
     changeover_count: int = 0
     started_at: float = field(default_factory=time.time)
     shadow_log: list[dict[str, Any]] = field(default_factory=list)
+    activity_log: list[dict[str, Any]] = field(default_factory=list)
 
 
 class WebotsIprAdapter:
@@ -158,6 +159,14 @@ class AtomLineController:
         self.state = LineState()
         self.lock = threading.Lock()
         self._last_segment_time = time.time()
+
+    def _log_event(self, source: str, message: str) -> None:
+        self.state.activity_log.insert(0, {
+            "time": time.strftime("%H:%M:%S"),
+            "source": source,
+            "message": message,
+        })
+        del self.state.activity_log[20:]
 
     def _pipe_mass_kg_per_m(self, od_mm: float, wall_mm: float) -> float:
         r_out = (od_mm / 2.0) / 1000.0
@@ -274,6 +283,7 @@ class AtomLineController:
                     "resin_saved_usd": round(s.resin_saved_kg * RESIN_COST_USD_PER_KG, 2),
                 },
                 "alerts": alerts,
+                "activity_log": list(s.activity_log),
             }
 
     def load_recipe(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -289,11 +299,14 @@ class AtomLineController:
             s.injected_wall_drift_mm = 0.0
             s.injected_defect = None
             s.changeover_count += 1
+            source = str(payload.get("source", "operator"))
+            self._log_event(source, f"Loaded Golden Recipe {s.order_id} ({s.outer_diameter_mm} mm OD, target wall {s.target_wall_mm} mm, haul-off {s.target_haul_off_speed_m_per_min} m/min)")
             return {"status": "recipe_loaded", "order_id": s.order_id, "changeover_count": s.changeover_count}
 
     def apply_command(self, payload: dict[str, Any]) -> dict[str, Any]:
         action = str(payload.get("action", ""))
         approved = bool(payload.get("approved", False))
+        source = str(payload.get("source", "operator"))
         with self.lock:
             s = self.state
             if action == "set_mode":
@@ -301,6 +314,7 @@ class AtomLineController:
                 if new_mode not in ("shadow", "advisory", "closed_loop"):
                     return {"error": "mode must be shadow, advisory, or closed_loop"}
                 s.mode = new_mode
+                self._log_event(source, f"Switched deployment mode to {s.mode}")
                 return {"status": "ok", "mode": s.mode}
 
             if action == "inject_fault":
@@ -309,27 +323,32 @@ class AtomLineController:
                     s.injected_defect = payload["defect"]
                 if "motor_spike_pct" in payload:
                     s.injected_motor_spike_pct = float(payload["motor_spike_pct"])
+                self._log_event(source, f"Injected fault (drift={s.injected_wall_drift_mm} mm, defect={s.injected_defect})")
                 return {"status": "fault_injected"}
 
             if action == "clear_fault":
                 s.injected_wall_drift_mm = 0.0
                 s.injected_defect = None
                 s.injected_motor_spike_pct = 0.0
+                self._log_event(source, "Cleared active faults")
                 return {"status": "fault_cleared"}
 
             # Actuation commands respect deployment safety mode
             if s.mode == "shadow":
                 entry = {"timestamp": time.time(), "action": action, "payload": payload, "executed": False}
                 s.shadow_log.append(entry)
+                self._log_event(source, f"[Shadow] Logged suggestion: {action}")
                 return {"status": "shadow_logged_only", "executed": False}
 
             if s.mode == "advisory" and not approved:
+                self._log_event(source, f"[Blocked] Advisory approval required for {action}")
                 return {"status": "approval_required", "executed": False, "message": "Operator approval required in advisory mode."}
 
             if action == "set_haul_off_speed":
                 requested = float(payload["value"])
                 clamped = max(MIN_HAUL_OFF_M_MIN, min(MAX_HAUL_OFF_M_MIN, requested))
                 s.target_haul_off_speed_m_per_min = clamped
+                self._log_event(source, f"Set haul-off speed to {clamped} m/min" + (" (PLC clamped)" if clamped != requested else ""))
                 return {
                     "status": "applied",
                     "target_haul_off_speed_m_per_min": clamped,
@@ -338,6 +357,7 @@ class AtomLineController:
 
             if action == "reject_part":
                 s.robot_reject_pending = True
+                self._log_event(source, "Queued IPR robot arm to divert defective segment to scrap bin")
                 return {"status": "applied", "robot_action": "queued_divert_to_scrap_bin"}
 
             return {"error": f"unknown action: {action}"}
@@ -452,6 +472,11 @@ DASHBOARD_HTML = """<!doctype html>
     </div>
   </section>
 
+  <section class="panel">
+    <h2>Live AI &amp; Operator Activity Log</h2>
+    <div id="activity"><div class="muted">Waiting for Atom or operator actions…</div></div>
+  </section>
+
   <script>
     async function cmd(body) {
       await fetch('/command', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
@@ -488,6 +513,15 @@ DASHBOARD_HTML = """<!doctype html>
         } else {
           alertsEl.innerHTML = d.alerts.map(a =>
             `<div class="alert ${a.severity}"><div class="alert-title">[${a.code}] ${a.message}</div><div class="alert-rec">Recommendation: ${a.recommendation}</div></div>`
+          ).join('');
+        }
+        const actEl = document.getElementById('activity');
+        const log = d.activity_log || [];
+        if (!log.length) {
+          actEl.innerHTML = '<div class="muted">Waiting for Atom or operator actions…</div>';
+        } else {
+          actEl.innerHTML = log.map(e =>
+            `<div class="sub" style="padding:4px 0;border-bottom:1px solid var(--border)"><strong style="color:${e.source === 'atom' ? 'var(--accent)' : 'var(--text)'}">[${e.time}] [${e.source.toUpperCase()}]</strong> ${e.message}</div>`
           ).join('');
         }
       } catch (e) {}
