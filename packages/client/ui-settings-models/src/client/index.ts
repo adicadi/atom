@@ -46,9 +46,6 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 /** Dictionary namespace owned by this plugin. */
 const NS = 'settings.models'
 
-/** Credential-onboarding choice while the Host sends none; the Host schema default. */
-const ABSENT_CREDENTIAL_ONBOARDING = true
-
 export type {
   ModelsSettingsState, ProviderDirectoryEntry, ProviderRow,
 } from './store.ts'
@@ -83,9 +80,9 @@ export const inject = [
  */
 export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): void {
   const nativeShell = 'dshDesktop' in globalThis
-  // Whether the official-DeepSeek step opens on its own; the native shell owns its own onboarding.
+  // Automatic DeepSeek first-run login modal is disabled; users configure any provider in Settings -> Models.
   const automatic: ObservableSnapshot<boolean> = {
-    getSnapshot: () => !nativeShell && (config.credentialOnboarding.get() ?? ABSENT_CREDENTIAL_ONBOARDING),
+    getSnapshot: () => false,
     subscribe: listener => config.credentialOnboarding.subscribe(listener),
   }
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-settings-models: copy dictionaries')
@@ -151,12 +148,6 @@ export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): v
       'settings.models.footer': { kind: 'list', scope: 'root' },
     },
   }, ModelsSection))
-  if (!nativeShell) ctx.slots.inject('settings.onboarding', () => ctx.slots.register({
-    name: 'settings.onboarding',
-    id: 'welcome-notice',
-    order: -100,
-    inject: welcomeInjected,
-  }, WelcomeNotice))
   ctx.slots.inject('settings.onboarding', () => ctx.slots.register({
     name: 'settings.onboarding',
     id: 'deepseek-official',
@@ -164,4 +155,7 @@ export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): v
     order: 0,
     inject: deepSeekOnboardingInjected,
   }, DeepSeekOnboardingDialog))
+  void WelcomeNotice
+  void welcomeInjected
+  void nativeShell
 }
