@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""AtomLine Webots controller for ipr_factory.wbt + local HTTP telemetry/control bridge.
+
+Runs natively inside Webots when assigned as a controller in `ipr_factory.wbt`,
+or runs in standalone digital-twin mode outside Webots (`--standalone`) for
+headless demos and testing.
+
+HTTP API (default http://127.0.0.1:8765):
+  GET  /telemetry     - live line telemetry, wall thickness, defects, and alerts
+  GET  /shift-report  - production totals, scrap rate, and resin savings
+  POST /recipe        - load a locked Golden Recipe / perform order changeover
+  POST /command       - apply bounded commands (set_haul_off_speed, reject_part,
+                        set_mode, inject_fault, clear_fault)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import threading
+import time
+from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+try:
+    from controller import Robot  # type: ignore[import-not-found]
+
+    IN_WEBOTS = True
+except ImportError:
+    Robot = None
+    IN_WEBOTS = False
+
+
+# PLC-owned hard safety interlocks (AI cannot exceed these limits)
+MIN_HAUL_OFF_M_MIN = 0.4
+MAX_HAUL_OFF_M_MIN = 2.5
+MIN_WALL_MARGIN_MM = 0.05
+RESIN_COST_USD_PER_KG = 1.66
+
+
+@dataclass
+class LineState:
+    mode: str = "advisory"  # shadow | advisory | closed_loop
+    order_id: str = "ORD-110-PN16"
+    outer_diameter_mm: float = 110.0
+    nominal_wall_mm: float = 10.0
+    target_wall_mm: float = 10.28
+    baseline_wall_mm: float = 10.77
+    wall_tol_plus_mm: float = 1.1
+    max_ovality_mm: float = 2.2
+
+    screw_rpm: float = 48.0
+    haul_off_speed_m_per_min: float = 1.18
+    target_haul_off_speed_m_per_min: float = 1.18
+    melt_temp_c: float = 205.0
+    vacuum_bar: float = -0.35
+    cooling_water_temp_c: float = 18.0
+    motor_load_pct: float = 68.0
+
+    # Live measured signals
+    measured_wall_mm: float = 10.28
+    measured_ovality_mm: float = 0.65
+    surface_defect_detected: bool = False
+    defect_type: str | None = None
+
+    # Fault injection flags for demos
+    injected_wall_drift_mm: float = 0.0
+    injected_defect: str | None = None
+    injected_motor_spike_pct: float = 0.0
+
+    # Counters & economics
+    total_segments: int = 0
+    good_segments: int = 0
+    scrap_segments: int = 0
+    resin_saved_kg: float = 0.0
+    robot_reject_pending: bool = False
+    robot_action: str = "idle"
+    changeover_count: int = 0
+    started_at: float = field(default_factory=time.time)
+    shadow_log: list[dict[str, Any]] = field(default_factory=list)
+
+
+class WebotsIprAdapter:
+    """Optional bridge to Webots ipr_factory.wbt motors and sensors."""
+
+    def __init__(self) -> None:
+        self.robot = Robot() if IN_WEBOTS and Robot is not None else None
+        self.timestep = int(self.robot.getBasicTimeStep()) if self.robot else 32
+        self.conveyor_motor = None
+        self.arm_motors: dict[str, Any] = {}
+        self.distance_sensor = None
+
+        if self.robot is None:
+            return
+
+        # Probe common ipr_factory.wbt device names without hard-crashing across Webots versions
+        for name in ("belt_motor", "conveyor_motor", "motor"):
+            dev = self.robot.getDevice(name)
+            if dev is not None:
+                self.conveyor_motor = dev
+                try:
+                    self.conveyor_motor.setPosition(float("inf"))
+                except Exception:
+                    pass
+                break
+
+        for name in ("base", "upperarm", "forearm", "wrist", "rotational_wrist"):
+            dev = self.robot.getDevice(name)
+            if dev is not None:
+                self.arm_motors[name] = dev
+
+        for name in ("distance sensor", "ds", "infrared", "sensor"):
+            dev = self.robot.getDevice(name)
+            if dev is not None:
+                self.distance_sensor = dev
+                try:
+                    self.distance_sensor.enable(self.timestep)
+                except Exception:
+                    pass
+                break
+
+    def step(self) -> bool:
+        if self.robot is not None:
+            return self.robot.step(self.timestep) != -1
+        time.sleep(0.1)
+        return True
+
+    def apply_conveyor_speed(self, haul_off_m_per_min: float) -> None:
+        if self.conveyor_motor is not None:
+            # Map m/min to Webots conveyor velocity (m/s scaled for visibility)
+            velocity_m_s = max(0.05, min(1.0, haul_off_m_per_min / 6.0))
+            try:
+                self.conveyor_motor.setVelocity(velocity_m_s)
+            except Exception:
+                pass
+
+    def trigger_robot_reject(self) -> None:
+        if "base" in self.arm_motors:
+            try:
+                self.arm_motors["base"].setPosition(1.2)
+            except Exception:
+                pass
+
+    def reset_robot_home(self) -> None:
+        if "base" in self.arm_motors:
+            try:
+                self.arm_motors["base"].setPosition(0.0)
+            except Exception:
+                pass
+
+
+class AtomLineController:
+    def __init__(self, adapter: WebotsIprAdapter) -> None:
+        self.adapter = adapter
+        self.state = LineState()
+        self.lock = threading.Lock()
+        self._last_segment_time = time.time()
+
+    def _pipe_mass_kg_per_m(self, od_mm: float, wall_mm: float) -> float:
+        r_out = (od_mm / 2.0) / 1000.0
+        r_in = max(0.001, (od_mm - 2.0 * wall_mm) / 2.0) / 1000.0
+        return math.pi * (r_out**2 - r_in**2) * 956.0
+
+    def tick(self) -> None:
+        with self.lock:
+            s = self.state
+            # Smoothly ramp haul-off speed toward target
+            s.haul_off_speed_m_per_min += (
+                s.target_haul_off_speed_m_per_min - s.haul_off_speed_m_per_min
+            ) * 0.25
+            self.adapter.apply_conveyor_speed(s.haul_off_speed_m_per_min)
+
+            # Polymer draw-down relationship: faster haul-off -> thinner wall
+            nominal_speed = max(0.5, min(2.2, 130.0 / s.outer_diameter_mm))
+            speed_ratio = nominal_speed / max(0.2, s.haul_off_speed_m_per_min)
+            noise = random.uniform(-0.04, 0.04)
+            s.measured_wall_mm = round(
+                s.target_wall_mm * speed_ratio + s.injected_wall_drift_mm + noise, 2
+            )
+            s.measured_ovality_mm = round(
+                max(0.2, 0.65 + (0.35 if s.injected_defect == "ovality" else 0.0) + random.uniform(-0.05, 0.05)),
+                2,
+            )
+            s.motor_load_pct = round(
+                min(99.0, 64.0 + (s.screw_rpm * 0.12) + s.injected_motor_spike_pct + random.uniform(-0.8, 0.8)),
+                1,
+            )
+            s.surface_defect_detected = s.injected_defect is not None
+            s.defect_type = s.injected_defect
+
+            # Complete one 1-meter pipe segment roughly every 2 seconds in simulation
+            now = time.time()
+            if now - self._last_segment_time >= 2.0:
+                self._last_segment_time = now
+                s.total_segments += 1
+                if s.robot_reject_pending or (s.mode == "closed_loop" and s.surface_defect_detected):
+                    s.scrap_segments += 1
+                    s.robot_action = "diverting_to_scrap_bin"
+                    self.adapter.trigger_robot_reject()
+                    s.robot_reject_pending = False
+                else:
+                    s.good_segments += 1
+                    s.robot_action = "placing_to_good_pallet"
+                    self.adapter.reset_robot_home()
+                    baseline_kg = self._pipe_mass_kg_per_m(s.outer_diameter_mm, s.baseline_wall_mm)
+                    actual_kg = self._pipe_mass_kg_per_m(s.outer_diameter_mm, s.measured_wall_mm)
+                    s.resin_saved_kg = round(s.resin_saved_kg + max(0.0, baseline_kg - actual_kg), 3)
+
+    def get_telemetry(self) -> dict[str, Any]:
+        with self.lock:
+            s = self.state
+            alerts: list[dict[str, str]] = []
+            if s.measured_wall_mm > s.target_wall_mm + 0.35:
+                suggested_speed = round(
+                    min(MAX_HAUL_OFF_M_MIN, s.haul_off_speed_m_per_min * (s.measured_wall_mm / s.target_wall_mm)),
+                    2,
+                )
+                alerts.append({
+                    "severity": "warning",
+                    "code": "WALL_OVER_TARGET",
+                    "message": f"Wall thickness {s.measured_wall_mm} mm exceeds target {s.target_wall_mm} mm (wasting resin).",
+                    "recommendation": f"Increase haul_off_speed_m_per_min to {suggested_speed}",
+                })
+            elif s.measured_wall_mm < s.nominal_wall_mm + MIN_WALL_MARGIN_MM:
+                alerts.append({
+                    "severity": "critical",
+                    "code": "WALL_BELOW_MIN",
+                    "message": f"Wall thickness {s.measured_wall_mm} mm is dangerously close to ISO minimum {s.nominal_wall_mm} mm.",
+                    "recommendation": "Reduce haul-off speed immediately.",
+                })
+            if s.surface_defect_detected:
+                alerts.append({
+                    "severity": "critical",
+                    "code": "SURFACE_DEFECT",
+                    "message": f"Inspection camera detected defect: {s.defect_type}.",
+                    "recommendation": "Command IPR robot arm to divert segment to scrap bin.",
+                })
+            if s.motor_load_pct > 85.0:
+                alerts.append({
+                    "severity": "warning",
+                    "code": "PREDICTIVE_MAINTENANCE",
+                    "message": f"Extruder/conveyor motor load elevated at {s.motor_load_pct}%.",
+                    "recommendation": "Schedule heater band and screw wear inspection.",
+                })
+
+            return {
+                "simulator": "webots-ipr_factory" if IN_WEBOTS else "standalone-ipr-twin",
+                "mode": s.mode,
+                "order_id": s.order_id,
+                "spec": {
+                    "outer_diameter_mm": s.outer_diameter_mm,
+                    "nominal_wall_mm": s.nominal_wall_mm,
+                    "target_wall_mm": s.target_wall_mm,
+                    "max_ovality_mm": s.max_ovality_mm,
+                },
+                "live": {
+                    "haul_off_speed_m_per_min": round(s.haul_off_speed_m_per_min, 2),
+                    "screw_rpm": s.screw_rpm,
+                    "measured_wall_mm": s.measured_wall_mm,
+                    "measured_ovality_mm": s.measured_ovality_mm,
+                    "motor_load_pct": s.motor_load_pct,
+                    "surface_defect_detected": s.surface_defect_detected,
+                    "defect_type": s.defect_type,
+                    "robot_action": s.robot_action,
+                },
+                "counters": {
+                    "total_segments": s.total_segments,
+                    "good_segments": s.good_segments,
+                    "scrap_segments": s.scrap_segments,
+                    "resin_saved_kg": s.resin_saved_kg,
+                    "resin_saved_usd": round(s.resin_saved_kg * RESIN_COST_USD_PER_KG, 2),
+                },
+                "alerts": alerts,
+            }
+
+    def load_recipe(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.lock:
+            s = self.state
+            s.order_id = str(payload.get("order_id", s.order_id))
+            s.outer_diameter_mm = float(payload.get("outer_diameter_mm", s.outer_diameter_mm))
+            s.nominal_wall_mm = float(payload.get("nominal_wall_mm", s.nominal_wall_mm))
+            s.target_wall_mm = float(payload.get("target_wall_mm", s.target_wall_mm))
+            s.screw_rpm = float(payload.get("screw_rpm", s.screw_rpm))
+            req_speed = float(payload.get("haul_off_speed_m_per_min", s.target_haul_off_speed_m_per_min))
+            s.target_haul_off_speed_m_per_min = max(MIN_HAUL_OFF_M_MIN, min(MAX_HAUL_OFF_M_MIN, req_speed))
+            s.injected_wall_drift_mm = 0.0
+            s.injected_defect = None
+            s.changeover_count += 1
+            return {"status": "recipe_loaded", "order_id": s.order_id, "changeover_count": s.changeover_count}
+
+    def apply_command(self, payload: dict[str, Any]) -> dict[str, Any]:
+        action = str(payload.get("action", ""))
+        approved = bool(payload.get("approved", False))
+        with self.lock:
+            s = self.state
+            if action == "set_mode":
+                new_mode = str(payload.get("mode", ""))
+                if new_mode not in ("shadow", "advisory", "closed_loop"):
+                    return {"error": "mode must be shadow, advisory, or closed_loop"}
+                s.mode = new_mode
+                return {"status": "ok", "mode": s.mode}
+
+            if action == "inject_fault":
+                s.injected_wall_drift_mm = float(payload.get("wall_drift_mm", s.injected_wall_drift_mm))
+                if "defect" in payload:
+                    s.injected_defect = payload["defect"]
+                if "motor_spike_pct" in payload:
+                    s.injected_motor_spike_pct = float(payload["motor_spike_pct"])
+                return {"status": "fault_injected"}
+
+            if action == "clear_fault":
+                s.injected_wall_drift_mm = 0.0
+                s.injected_defect = None
+                s.injected_motor_spike_pct = 0.0
+                return {"status": "fault_cleared"}
+
+            # Actuation commands respect deployment safety mode
+            if s.mode == "shadow":
+                entry = {"timestamp": time.time(), "action": action, "payload": payload, "executed": False}
+                s.shadow_log.append(entry)
+                return {"status": "shadow_logged_only", "executed": False}
+
+            if s.mode == "advisory" and not approved:
+                return {"status": "approval_required", "executed": False, "message": "Operator approval required in advisory mode."}
+
+            if action == "set_haul_off_speed":
+                requested = float(payload["value"])
+                clamped = max(MIN_HAUL_OFF_M_MIN, min(MAX_HAUL_OFF_M_MIN, requested))
+                s.target_haul_off_speed_m_per_min = clamped
+                return {
+                    "status": "applied",
+                    "target_haul_off_speed_m_per_min": clamped,
+                    "clamped_by_plc_interlock": clamped != requested,
+                }
+
+            if action == "reject_part":
+                s.robot_reject_pending = True
+                return {"status": "applied", "robot_action": "queued_divert_to_scrap_bin"}
+
+            return {"error": f"unknown action: {action}"}
+
+    def get_shift_report(self) -> dict[str, Any]:
+        with self.lock:
+            s = self.state
+            elapsed_min = round((time.time() - s.started_at) / 60.0, 2)
+            scrap_pct = round((s.scrap_segments / s.total_segments) * 100.0, 2) if s.total_segments else 0.0
+            return {
+                "order_id": s.order_id,
+                "mode": s.mode,
+                "elapsed_minutes": elapsed_min,
+                "total_segments": s.total_segments,
+                "good_segments": s.good_segments,
+                "scrap_segments": s.scrap_segments,
+                "scrap_pct": scrap_pct,
+                "current_wall_mm": s.measured_wall_mm,
+                "target_wall_mm": s.target_wall_mm,
+                "resin_saved_kg": s.resin_saved_kg,
+                "resin_saved_usd": round(s.resin_saved_kg * RESIN_COST_USD_PER_KG, 2),
+                "changeovers_completed": s.changeover_count,
+                "shadow_suggestions_logged": len(s.shadow_log),
+            }
+
+
+def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def _send_json(self, code: int, data: dict[str, Any]) -> None:
+            body = json.dumps(data, indent=2).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            if self.path == "/telemetry":
+                self._send_json(200, ctrl.get_telemetry())
+            elif self.path == "/shift-report":
+                self._send_json(200, ctrl.get_shift_report())
+            else:
+                self._send_json(404, {"error": "not found"})
+
+        def do_POST(self) -> None:
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+            try:
+                payload = json.loads(raw)
+            except json.JSONDecodeError:
+                self._send_json(400, {"error": "invalid JSON"})
+                return
+            if self.path == "/recipe":
+                self._send_json(200, ctrl.load_recipe(payload))
+            elif self.path == "/command":
+                self._send_json(200, ctrl.apply_command(payload))
+            else:
+                self._send_json(404, {"error": "not found"})
+
+    return Handler
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="AtomLine Webots ipr_factory controller")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--standalone", action="store_true", help="Run without Webots GUI")
+    args, _ = parser.parse_known_args()
+
+    adapter = WebotsIprAdapter()
+    ctrl = AtomLineController(adapter)
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(ctrl))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    mode_label = "Webots ipr_factory.wbt" if IN_WEBOTS and not args.standalone else "standalone digital-twin"
+    print(f"[AtomLine] Running in {mode_label} mode; HTTP bridge at http://{args.host}:{args.port}", flush=True)
+
+    try:
+        while adapter.step():
+            ctrl.tick()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()
