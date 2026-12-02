@@ -344,6 +344,7 @@
     "@types/ws": "^8.18.1",
     "protobufjs": "^8.0.0",
     "@deepseek-ai/dsh-cadcraft": "workspace:*",
-    "@deepseek-ai/dsh-solidcraft": "workspace:*"
+    "@deepseek-ai/dsh-solidcraft": "workspace:*",
+    "@deepseek-ai/dsh-flange-dashboard": "workspace:*"
   }
 }

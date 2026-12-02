@@ -410,6 +410,7 @@
     { "path": "./packages/experimental/craft-embed" },
     { "path": "./packages/experimental/solidcraft/tsconfig.host.json" },
     { "path": "./packages/experimental/solidcraft-bundle" },
+    { "path": "./packages/experimental/flange-dashboard/tsconfig.host.json" },
     { "path": "./packages/experimental/cua-bundle" },
     { "path": "./packages/experimental/cua-macos" },
     { "path": "./packages/experimental/cua-mcp" },

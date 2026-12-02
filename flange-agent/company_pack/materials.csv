@@ -1,0 +1,13 @@
+# Nordwerk Flanschtechnik GmbH (FICTIONAL) material list. Prices are fictional. Strength = minimum Rp0.2 (ReH at 20 C) in MPa.
+# P265GH / P355GH / 16Mo3: EN 10028-2 band 16 < t <= 40 mm. Austenitic/duplex: EN 10028-7 elevated-temperature minima; no public 20 C plate value found -> 20 C column left blank and the 100 C value is used below 100 C (conservative).
+# 16Mo3: 100/150 C not published in source -> set to the 200 C value (conservative, company assumption).
+# S235JR: EN 10025-2 gives no elevated values -> 100/150 C = company derating 0.90/0.85 x ReH (company assumption); use limited to 120 C by rules.yaml.
+# Densities: 7850 carbon (thyssenkrupp 16Mo3 sheet), 8000 1.4404 (TEAM Edelstahl); 1.4571 and 1.4462 densities are company values.
+grade,aliases,standard,family,density_kg_m3,rp02_20c_mpa,rp02_100c_mpa,rp02_150c_mpa,rp02_200c_mpa,rp02_250c_mpa,rp02_300c_mpa,rp02_350c_mpa,rp02_400c_mpa,temp_min_c,temp_max_c,price_eur_per_kg,cert_3_1_available,source
+P265GH,1.0425,EN 10028-2,carbon,7850,255,232,215,197,181,166,154,145,-20,400,1.48,yes,https://www.arvedi.it/en/acciaieria/products/hot-rolled-steels/steels-for-pressure-vessels-as-per-en-10028-2/
+P355GH,1.0473,EN 10028-2,carbon,7850,345,314,291,267,245,225,208,196,-20,400,1.72,yes,https://www.arvedi.it/en/acciaieria/products/hot-rolled-steels/steels-for-pressure-vessels-as-per-en-10028-2/
+16Mo3,1.5415,EN 10028-2,carbon,7850,270,228,228,228,209,190,172,156,-10,400,2.45,yes,https://d2zo35mdb530wx.cloudfront.net/_binary/UCPthyssenkruppBAMaterialsSchulte/c15aaae3-ddb5-46db-bd26-f3bb1f8fe266/16Mo3_1.5415_01.2026.pdf
+S235JR,1.0038,EN 10025-2,carbon,7850,225,202,191,,,,,,0,120,1.10,yes,https://metinvestholding.com/en/products/steel-grades/s235jr
+1.4404,316L|X2CrNiMo17-12-2,EN 10028-7,stainless,8000,,166,152,137,127,118,113,108,-196,400,5.60,yes,https://tubingchina.com/EN-10028-7-Elevated-Temperature-Mechanical-Properties-for-Stainless-Steel.htm
+1.4571,316Ti|X6CrNiMoTi17-12-2,EN 10028-7,stainless,8000,,185,177,167,157,145,140,135,-196,400,6.10,yes,https://tubingchina.com/EN-10028-7-Elevated-Temperature-Mechanical-Properties-for-Stainless-Steel.htm
+1.4462,2205|X2CrNiMoN22-5-3|duplex,EN 10028-7,stainless,7800,,360,335,315,300,,,,-40,250,8.90,yes,https://tubingchina.com/EN-10028-7-Elevated-Temperature-Mechanical-Properties-for-Stainless-Steel.htm

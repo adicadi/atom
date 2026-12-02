@@ -1,0 +1,68 @@
+{
+  "job_id": "PD-2024-027",
+  "date": "2024-07-02",
+  "customer": "Papierfabrik Nord (fictional)",
+  "fictional": true,
+  "status": "delivered",
+  "spec": {
+    "flange_type": "blind",
+    "standard_basis": "EN 1092-1 Type 05",
+    "dn": 150,
+    "pn": 40,
+    "design_pressure_bar": 40,
+    "design_temperature_c": 250,
+    "medium": "saturated steam",
+    "material": "P265GH",
+    "outer_diameter_mm": 300,
+    "thickness_mm": 36,
+    "bolt_circle_mm": 250,
+    "bolt_hole_count": 8,
+    "bolt_hole_diameter_mm": 26,
+    "bolt_size": "M24",
+    "bolt_property_class": "8.8",
+    "sealing_face": {
+      "form": "B1",
+      "raised_face_diameter_mm": 218,
+      "raised_face_height_mm": 3,
+      "finish_ra_um": 3.2
+    },
+    "gasket": {
+      "type": "spiral_wound_ss_graphite",
+      "standard": "EN 1514-1 IBC",
+      "inner_diameter_mm": 169,
+      "outer_diameter_mm": 224,
+      "thickness_mm": 2.0
+    },
+    "corrosion_allowance_mm": 1.0,
+    "center_bore_diameter_mm": 0.0,
+    "adapter_pattern": null,
+    "tolerances": {
+      "general": "ISO 2768-mK",
+      "bolt_circle_position_mm": 0.5,
+      "thickness_mm": "+1.0/-0"
+    },
+    "finish": {
+      "general_ra_um": 12.5,
+      "coating": "none",
+      "marking": "EN 1092-1 marking + heat no."
+    },
+    "certificate": "EN 10204 3.1",
+    "quantity": 8
+  },
+  "check_summary": {
+    "standard_conformance": "pass",
+    "plate_thickness": "pass",
+    "bolt_load": "pass",
+    "geometry_rules": "pass",
+    "material_check": "pass",
+    "cost": "pass",
+    "intake_consistency": "n/a"
+  },
+  "plate_t_required_mm": 31.09,
+  "unit_cost_eur": 96.28,
+  "unit_price_quoted_eur": 120.35,
+  "lessons_learned": [
+    "Fibre gasket close to its 250 C limit - spiral wound SS/graphite chosen; seating load drives thickness.",
+    "Sealing face Ra 3.2-6.3 required for spiral wound."
+  ]
+}

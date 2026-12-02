@@ -1,0 +1,52 @@
+[
+  {
+    "id": "B01",
+    "text": "We need 20 blind flanges DN100 PN16 for our cooling water line, 60 °C, P265GH please, raised face, 3.1 certs.",
+    "intake": {"flange_type": "blind", "dn": 100, "pn": 16, "design_pressure_bar": 16, "design_temperature_c": 60, "medium": "cooling water", "material_preference": "P265GH", "quantity": 20, "mating_standard": "EN 1092-1 PN16"}
+  },
+  {
+    "id": "B02",
+    "text": "Blind flange DN50 PN40 for saturated steam at 250 °C, 10 pieces, carbon steel.",
+    "intake": {"flange_type": "blind", "dn": 50, "pn": 40, "design_pressure_bar": 40, "design_temperature_c": 250, "medium": "saturated steam", "material_preference": "P265GH", "quantity": 10, "mating_standard": "EN 1092-1 PN40"}
+  },
+  {
+    "id": "B03",
+    "text": "4 blind flanges DN200 PN16 for a compressed air header, 40 °C, cheapest material is fine (S235JR?).",
+    "intake": {"flange_type": "blind", "dn": 200, "pn": 16, "design_pressure_bar": 10, "design_temperature_c": 40, "medium": "compressed air", "material_preference": "S235JR", "quantity": 4, "mating_standard": "EN 1092-1 PN16"}
+  },
+  {
+    "id": "B04",
+    "text": "Natural gas station: 6 blind flanges DN150 PN40, design 40 bar at 50 °C. Customer would like S235JR to save cost.",
+    "intake": {"flange_type": "blind", "dn": 150, "pn": 40, "design_pressure_bar": 40, "design_temperature_c": 50, "medium": "natural gas", "material_preference": "S235JR", "quantity": 6, "mating_standard": "EN 1092-1 PN40"}
+  },
+  {
+    "id": "B05",
+    "text": "12 blind flanges DN80 PN16 in 316L for a seawater intake, 20 °C max.",
+    "intake": {"flange_type": "blind", "dn": 80, "pn": 16, "design_pressure_bar": 10, "design_temperature_c": 20, "medium": "seawater", "material_preference": "1.4404", "quantity": 12, "mating_standard": "EN 1092-1 PN16"}
+  },
+  {
+    "id": "B06",
+    "text": "2 blind flanges DN100 PN16 for seawater cooling return at 40 °C, prefer 1.4404.",
+    "intake": {"flange_type": "blind", "dn": 100, "pn": 16, "design_pressure_bar": 10, "design_temperature_c": 40, "medium": "seawater", "material_preference": "1.4404", "quantity": 2, "mating_standard": "EN 1092-1 PN16"}
+  },
+  {
+    "id": "B07",
+    "text": "Cover flange for a DN300 PN16 hot water strainer, 140 °C, 16 bar, P265GH, customer requires 2 mm corrosion allowance. One piece.",
+    "intake": {"flange_type": "cover", "dn": 300, "pn": 16, "design_pressure_bar": 16, "design_temperature_c": 140, "medium": "hot water", "material_preference": "P265GH", "quantity": 1, "mating_standard": "EN 1092-1 PN16", "special_features": {"corrosion_allowance_mm": 2.0}}
+  },
+  {
+    "id": "B08",
+    "text": "Adapter blind flange: one side EN 1092-1 DN100 PN16, also drilled for ASME B16.5 Class 150 NPS 4 so it fits either pump. Water 40 °C, 10 bar, P265GH, 5 pcs.",
+    "intake": {"flange_type": "adapter", "dn": 100, "pn": 16, "design_pressure_bar": 10, "design_temperature_c": 40, "medium": "water", "material_preference": "P265GH", "quantity": 5, "mating_standard": "EN 1092-1 PN16", "special_features": {"adapter_bolt_pattern": "ASME B16.5 Class 150 NPS 4"}}
+  },
+  {
+    "id": "B09",
+    "text": "3 blind flanges DN250 PN16 for superheated steam 300 °C, 14 bar design. P265GH.",
+    "intake": {"flange_type": "blind", "dn": 250, "pn": 16, "design_pressure_bar": 14, "design_temperature_c": 300, "medium": "superheated steam", "material_preference": "P265GH", "quantity": 3, "mating_standard": "EN 1092-1 PN16"}
+  },
+  {
+    "id": "B10",
+    "text": "30 blind flanges DN50 PN16 for a CIP caustic cleaning line (NaOH 2 %), 80 °C, 10 bar. Customer suggests P265GH.",
+    "intake": {"flange_type": "blind", "dn": 50, "pn": 16, "design_pressure_bar": 10, "design_temperature_c": 80, "medium": "caustic cleaning solution (NaOH)", "material_preference": "P265GH", "quantity": 30, "mating_standard": "EN 1092-1 PN16"}
+  }
+]

@@ -536,6 +536,7 @@
       "@deepseek-ai/dsh-brand": ["./packages/util/brand/src"],
       "@deepseek-ai/dsh-cadcraft": ["./packages/experimental/cadcraft/src"],
       "@deepseek-ai/dsh-cadcraft-bundle": ["./packages/experimental/cadcraft-bundle/src"],
+      "@deepseek-ai/dsh-flange-dashboard": ["./packages/experimental/flange-dashboard/src"],
       "@deepseek-ai/dsh-chunked-list": ["./packages/util/chunked-list/src"],
       "@deepseek-ai/dsh-client-ui-read-aloud": ["./packages/experimental/client-ui-read-aloud/src"],
       "@deepseek-ai/dsh-cmdline": ["./packages/boot/cmdline/src"],

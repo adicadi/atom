@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+flange_runs/
+benchmark/results/
+.pytest_cache/
+*.egg-info/
+# generated per machine by scripts/make_dsh_overlay.py (absolute paths)
+dsh/*.cordis.yml
