@@ -89,8 +89,10 @@ export class SolidcraftFrames {
   async run(target: Window, request: SolidcraftRequest): Promise<JsonValue> {
     const api = pageApi(target)
     if (api === undefined) throw new Error('SolidCraft is not running in this tab')
-    const isBuildStart = request.method === 'engine.execute'
-      && (request.params.command === 'file.new' || request.params.command === 'sketch.insert_dxf')
+    const isBuildStart = request.method === 'ui.view'
+      || request.method === 'ui.screenshot'
+      || request.method === 'document.import'
+      || request.method === 'engine.execute'
     if (isBuildStart) {
       for (const frame of this.frames.values()) {
         if (frame.iframe.contentWindow === target) frame.hooks?.onBuildStart?.()
@@ -99,7 +101,6 @@ export class SolidcraftFrames {
     const result = await api.request(request.method, request.params)
     const isBuildOutput = request.method === 'document.export'
       || request.method === 'document.saved'
-      || (request.method === 'engine.execute' && request.params.command === 'file.export')
     if (isBuildOutput) {
       for (const frame of this.frames.values()) {
         if (frame.iframe.contentWindow === target) frame.hooks?.onBuildSaved?.()

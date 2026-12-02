@@ -96,12 +96,24 @@ def _area(points: list[list[float]]) -> float:
     return abs(total) / 2.0
 
 
+def _circle_points(cx: float, cy: float, r: float, steps: int = 60) -> list[list[float]]:
+    return [
+        [cx + r * math.cos(2.0 * math.pi * i / steps), cy + r * math.sin(2.0 * math.pi * i / steps)]
+        for i in range(steps)
+    ]
+
+
+def _centroid(points: list[list[float]]) -> tuple[float, float]:
+    n = len(points)
+    return sum(p[0] for p in points) / n, sum(p[1] for p in points) / n
+
+
 def part_from_dxf(path: str | Path, thickness_mm: float, name: str | None = None) -> dict[str, Any]:
-    """Build the part geometry for a flat plate from a CadCraft DXF file.
+    """Build the part geometry for a flat plate or circular flange from a DXF file.
 
     Args:
         path: DXF file to read.
-        thickness_mm: Plate thickness; the DXF is 2D and carries none.
+        thickness_mm: Plate or flange thickness; the DXF is 2D and carries none.
         name: Display name; defaults to the file stem.
 
     Returns:
@@ -109,12 +121,13 @@ def part_from_dxf(path: str | Path, thickness_mm: float, name: str | None = None
         ``thickness_mm`` and ``volume_mm3``.
 
     Raises:
-        ValueError: The file has no closed polyline on the Outline layer.
+        ValueError: The file has no closed polyline or circle on the Outline layer.
     """
     dxf = Path(path)
     entities = _entities(_read_pairs(dxf.read_text(errors="replace")))
     loops: list[list[list[float]]] = []
-    holes: list[dict[str, float]] = []
+    outline_circles: list[dict[str, float]] = []
+    hole_circles: list[dict[str, float]] = []
     for entity in entities:
         layer = _layer(entity)
         if entity["type"] == "LWPOLYLINE" and layer == OUTLINE_LAYER:
@@ -123,13 +136,59 @@ def part_from_dxf(path: str | Path, thickness_mm: float, name: str | None = None
                 loops.append(_outline_points(vertices, closed))
         elif entity["type"] == "CIRCLE" and layer in HOLE_LAYERS:
             values = dict(entity["codes"])
-            holes.append({"cx": float(values["10"]), "cy": float(values["20"]), "r": float(values["40"])})
-    if not loops:
-        raise ValueError(f"{dxf.name}: no closed polyline on the Outline layer")
-    loops.sort(key=_area, reverse=True)
-    outline, cutouts = loops[0], loops[1:]
+            circle = {"cx": float(values["10"]), "cy": float(values["20"]), "r": float(values["40"])}
+            if layer == OUTLINE_LAYER:
+                outline_circles.append(circle)
+            else:
+                hole_circles.append(circle)
+
+    max_poly_area = max((_area(loop) for loop in loops), default=0.0)
+    max_circle = max(outline_circles, key=lambda c: c["r"], default=None)
+    max_circle_area = math.pi * max_circle["r"] ** 2 if max_circle is not None else 0.0
+
+    if max_poly_area == 0.0 and max_circle is None:
+        raise ValueError(f"{dxf.name}: no closed polyline or circle on the Outline layer")
+
+    if max_circle is not None and max_circle_area > max_poly_area:
+        ocx, ocy, orad = max_circle["cx"], max_circle["cy"], max_circle["r"]
+        outline = _circle_points(ocx, ocy, orad)
+        # Drop separate projection/section views drawn outside the circular face.
+        cutouts = [
+            loop for loop in loops
+            if math.hypot(_centroid(loop)[0] - ocx, _centroid(loop)[1] - ocy) < orad
+        ]
+        other_outline = [
+            c for c in outline_circles
+            if c is not max_circle and math.hypot(c["cx"] - ocx, c["cy"] - ocy) < orad
+        ]
+        # Detect concentric raised-face step on Outline (not a through-hole):
+        # concentric with the outer circle and large (> 50% OD) when surrounded by bolt holes.
+        bolt_candidates = [c for c in other_outline if math.hypot(c["cx"] - ocx, c["cy"] - ocy) > 1e-3]
+        holes = [
+            c for c in hole_circles
+            if math.hypot(c["cx"] - ocx, c["cy"] - ocy) < orad
+        ]
+        for c in other_outline:
+            is_concentric = math.hypot(c["cx"] - ocx, c["cy"] - ocy) <= 1e-3
+            is_raised_face = is_concentric and c["r"] > 0.5 * orad and len(bolt_candidates) >= 4
+            if not is_raised_face:
+                holes.append(c)
+    else:
+        loops.sort(key=_area, reverse=True)
+        outline, rest = loops[0], loops[1:]
+        xs0, ys0 = [p[0] for p in outline], [p[1] for p in outline]
+        min_x, max_x, min_y, max_y = min(xs0), max(xs0), min(ys0), max(ys0)
+        cutouts = [
+            loop for loop in rest
+            if min_x <= _centroid(loop)[0] <= max_x and min_y <= _centroid(loop)[1] <= max_y
+        ]
+        holes = [
+            c for c in (*hole_circles, *outline_circles)
+            if min_x <= c["cx"] <= max_x and min_y <= c["cy"] <= max_y
+        ]
+
     xs, ys = [p[0] for p in outline], [p[1] for p in outline]
-    area = _area(outline) - sum(_area(c) for c in cutouts) - sum(math.pi * h["r"] ** 2 for h in holes)
+    area = max(0.0, _area(outline) - sum(_area(c) for c in cutouts) - sum(math.pi * h["r"] ** 2 for h in holes))
     return {
         "name": name or dxf.stem,
         "source_dxf": dxf.name,

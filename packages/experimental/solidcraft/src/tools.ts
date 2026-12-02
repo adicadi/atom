@@ -243,7 +243,7 @@ export function solidcraftTools(ctx: Context, call: SolidcraftCall, limits: Soli
         }
         const path = `${HOST_DIR}screenshot.png`
         const shot = await call(agent, 'ui.screenshot', { path }, exec.signal)
-        const file = await call(agent, 'file.read', { path }, exec.signal)
+        const file = await readHostFile(call, agent, path, undefined, exec.signal, 'solidcraft_screenshot', 'Use solidcraft_inspect_design or solidcraft_measure to verify the model instead of retrying solidcraft_screenshot.')
         const size = (key: string) => shot !== null && typeof shot === 'object' && !Array.isArray(shot) && typeof shot[key] === 'number' ? shot[key] : 0
         return await admitPng(ctx, base64Field(file, 'data'), size('width'), size('height'))
       },
@@ -267,7 +267,7 @@ export function solidcraftTools(ctx: Context, call: SolidcraftCall, limits: Soli
         const target = await workspaceTarget(ctx, agent, args.path, [...new Set(Object.values(EXPORT_FORMATS))], exec.signal)
         const scratch = `${HOST_DIR}export${EXPORT_FORMATS[format] ?? '.bin'}`
         const result = await call(agent, 'engine.execute', { command: 'file.export', params: { path: scratch, format, ...pick(args as JsonObject, ['bodies', 'quality']) } }, exec.signal)
-        const file = await call(agent, 'file.read', { path: scratch, max: limits.maxModelBytes }, exec.signal)
+        const file = await readHostFile(call, agent, scratch, limits.maxModelBytes, exec.signal, 'solidcraft_export', 'Save the design as .sc with solidcraft_save instead; do not retry solidcraft_export.')
         const bytes = Buffer.from(base64Field(file, 'data'), 'base64')
         await writeWorkspaceFile(ctx, agent, target, bytes, exec.signal)
         return { exported: target.displayPath, format, bytes: bytes.byteLength, result }
@@ -338,6 +338,27 @@ export function insertCadcraftDrawingTool(call: SolidcraftCall, cadcraft: Cadcra
     },
     presentCall: args => present('SolidCraft: insert CadCraft drawing', args as JsonObject),
   })
+}
+
+async function readHostFile(
+  call: SolidcraftCall,
+  agent: Agent,
+  path: string,
+  max: number | undefined,
+  signal: AbortSignal,
+  toolName: string,
+  guidance: string,
+): Promise<JsonValue> {
+  try {
+    const params: JsonObject = max === undefined ? { path } : { path, max }
+    return await call(agent, 'file.read', params, signal)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (message.includes('unknown method') && message.includes('file.read')) {
+      throw new CraftError('SOLIDCRAFT_UNSUPPORTED', `${toolName} is unavailable in the bundled SolidCraft 0.53.0 web build (no file.read method). ${guidance}`)
+    }
+    throw error
+  }
 }
 
 function designText(kept: JsonValue): string {

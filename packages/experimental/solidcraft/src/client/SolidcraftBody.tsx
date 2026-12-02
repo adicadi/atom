@@ -35,6 +35,7 @@ export function SolidcraftBody({ attach, t }: SolidcraftBodyProps): ReactNode {
   const manualOverride = useRef(false)
   const building = useRef(false)
   const mounted = useRef(true)
+  const lastAutoSwitchedKey = useRef<string | null>(null)
 
   useEffect(() => {
     mounted.current = true
@@ -72,8 +73,9 @@ export function SolidcraftBody({ attach, t }: SolidcraftBodyProps): ReactNode {
         const res = await fetch(`${ATOMLINE_DASHBOARD_SRC}passport`)
         if (!res.ok) return
         const data = await res.json() as {
+          passport_id?: string
           stages?: {
-            cad?: { status?: string; placeholder?: boolean }
+            cad?: { status?: string; placeholder?: boolean; updated_at?: string }
             design_check?: { status?: string }
             process_planner?: { status?: string }
             trial?: { status?: string }
@@ -88,7 +90,11 @@ export function SolidcraftBody({ attach, t }: SolidcraftBodyProps): ReactNode {
           || (stg.process_planner?.status !== undefined && stg.process_planner.status !== 'pending')
           || (stg.trial?.status !== undefined && stg.trial.status !== 'pending')
           || (stg.production?.status !== undefined && stg.production.status !== 'pending')
-        if (active && pastCad) setView('factory')
+        const switchKey = `${data.passport_id ?? ''}|${stg.cad?.updated_at ?? stg.cad?.status ?? ''}`
+        if (active && pastCad && lastAutoSwitchedKey.current !== switchKey) {
+          lastAutoSwitchedKey.current = switchKey
+          setView('factory')
+        }
       } catch (_error) {
         // Local AtomLine bridge is optional and may not be running.
       }
