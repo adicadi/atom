@@ -40,6 +40,7 @@ from pipeline import (  # noqa: E402
     approve_gate2,
     default_passport,
     load_passport,
+    refresh_plate_part,
     record_learning_lesson,
     run_process_planner,
     run_research_stage,
@@ -185,6 +186,7 @@ class AtomLineController:
         self._last_segment_time = time.time()
         self._ramp_steps: list[float] = []
         self._last_ramp_time = 0.0
+        self._last_part_check = 0.0
 
     def _log_event(self, source: str, message: str) -> None:
         self.state.activity_log.insert(0, {
@@ -204,6 +206,11 @@ class AtomLineController:
             s = self.state
             # Execute staged Trial slow-start -> ramp-up speed steps if active
             now = time.time()
+            if now - self._last_part_check >= 1.0:
+                self._last_part_check = now
+                part_message = refresh_plate_part(self.passport)
+                if part_message:
+                    self._log_event("atom", part_message)
             if self._ramp_steps and (now - self._last_ramp_time) >= 1.5:
                 self._last_ramp_time = now
                 next_speed = self._ramp_steps.pop(0)

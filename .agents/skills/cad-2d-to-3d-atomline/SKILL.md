@@ -42,5 +42,5 @@ Immediately after saving the 2D DXF, build the matching 3D solid in SolidCraft (
      -H 'Content-Type: application/json' \
      -d '{"source":"atom","tool":"solidcraft","part_type":"plate","name":"<name>","dxf_path":"<absolute path to <name>.dxf>","cad_file_path":"<name>.sc","thickness_mm":3}'
    ```
-   `dxf_path` must be absolute. The DXF needs the outer shape and any cut-outs as closed polylines on layer `Outline` and round holes as circles on layer `Holes`. The pipe ISO checks are skipped for plates.
+   `dxf_path` must be absolute. The DXF needs the outer shape and any cut-outs as closed polylines on layer `Outline` and round holes as circles on layer `Holes`. The pipe ISO checks are skipped for plates. The bridge then watches that DXF and refreshes the Part view whenever CadCraft re-saves it, so no second handoff is needed after edits.
 3. In your final response, report the saved `.dxf` path, saved `.sc` path, verified 3D dimensions/volume, and confirm that AtomLine 3D is active.

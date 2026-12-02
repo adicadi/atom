@@ -57,5 +57,37 @@ class PartFromDxfTest(unittest.TestCase):
             self._load("0\nCIRCLE\n8\nHoles\n10\n1\n20\n1\n40\n1\n")
 
 
+class RefreshPlatePartTest(unittest.TestCase):
+    def test_refresh_follows_dxf_edits_and_keeps_part_on_bad_file(self) -> None:
+        import os
+
+        import pipeline
+
+        square = _poly("Outline", [(0, 0, 0), (100, 0, 0), (100, 50, 0), (0, 50, 0)])
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "plate.dxf"
+            f.write_text(_dxf(square))
+            part = part_from_dxf(f, 3.0)
+            passport = {"stages": {"cad": {"data": {
+                "part_type": "plate", "dxf_path": str(f), "dxf_mtime": f.stat().st_mtime_ns, "part": part, "bom": [],
+            }}}}
+            saved: list[int] = []
+            original = pipeline.save_passport
+            pipeline.save_passport = lambda _p: saved.append(1)  # type: ignore[assignment]
+            try:
+                self.assertIsNone(pipeline.refresh_plate_part(passport))
+                f.write_text(_dxf(square + "0\nCIRCLE\n8\nHoles\n10\n50\n20\n25\n40\n5\n"))
+                os.utime(f, ns=(1, f.stat().st_mtime_ns + 5_000_000))
+                self.assertIn("refreshed", pipeline.refresh_plate_part(passport) or "")
+                self.assertEqual(len(passport["stages"]["cad"]["data"]["part"]["holes"]), 1)
+                f.write_text(_dxf(""))
+                os.utime(f, ns=(1, f.stat().st_mtime_ns + 5_000_000))
+                self.assertIn("could not be read", pipeline.refresh_plate_part(passport) or "")
+                self.assertEqual(len(passport["stages"]["cad"]["data"]["part"]["holes"]), 1)
+                self.assertIsNone(pipeline.refresh_plate_part(passport))
+            finally:
+                pipeline.save_passport = original  # type: ignore[assignment]
+
+
 if __name__ == "__main__":
     unittest.main()

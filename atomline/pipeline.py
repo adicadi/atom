@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -212,6 +213,45 @@ def run_research_stage(
     return passport
 
 
+def _plate_summary(part: dict[str, Any]) -> str:
+    min_x, min_y, max_x, max_y = part["bbox_mm"]
+    return (
+        f"{part['name']}: {max_x - min_x:.0f} x {max_y - min_y:.0f} x {part['thickness_mm']:g} mm, "
+        f"{len(part['holes'])} holes, {len(part['cutouts'])} cut-outs, {part['volume_mm3']:.0f} mm3"
+    )
+
+
+def refresh_plate_part(passport: dict[str, Any]) -> str | None:
+    """Re-read the plate's DXF when its file changed since the last read.
+
+    Args:
+        passport: Material Passport; updated in place and saved when the part changed.
+
+    Returns:
+        A log message when the part was refreshed or the new DXF could not be read, else None.
+        A DXF that fails to parse keeps the previous part and is not retried until it changes again.
+    """
+    data = passport["stages"]["cad"].get("data") or {}
+    if data.get("part_type") != "plate":
+        return None
+    try:
+        mtime = os.stat(data["dxf_path"]).st_mtime_ns
+    except OSError:
+        return None
+    if mtime == data.get("dxf_mtime"):
+        return None
+    data["dxf_mtime"] = mtime
+    try:
+        part = part_from_dxf(data["dxf_path"], data["part"]["thickness_mm"], data["part"]["name"])
+    except (OSError, ValueError, KeyError) as exc:
+        save_passport(passport)
+        return f"Part DXF changed but could not be read ({exc}); keeping the previous part"
+    data["part"] = part
+    data["bom"] = [_plate_summary(part)]
+    save_passport(passport)
+    return f"Part DXF changed, 3D Part view refreshed: {data['bom'][0]}"
+
+
 def submit_plate_part(passport: dict[str, Any], cad_payload: dict[str, Any]) -> dict[str, Any]:
     """Attach a flat plate part (CadCraft DXF + thickness) to the passport for the 3D Part view.
 
@@ -221,11 +261,7 @@ def submit_plate_part(passport: dict[str, Any], cad_payload: dict[str, Any]) -> 
     dxf_path = str(cad_payload["dxf_path"])
     part = part_from_dxf(dxf_path, float(cad_payload["thickness_mm"]), cad_payload.get("name"))
     tool_name = str(cad_payload.get("tool", "solidcraft"))
-    min_x, min_y, max_x, max_y = part["bbox_mm"]
-    summary = (
-        f"{part['name']}: {max_x - min_x:.0f} x {max_y - min_y:.0f} x {part['thickness_mm']:g} mm, "
-        f"{len(part['holes'])} holes, {len(part['cutouts'])} cut-outs, {part['volume_mm3']:.0f} mm3"
-    )
+    summary = _plate_summary(part)
     passport["stages"]["cad"] = {
         "status": "done",
         "owner": tool_name,
@@ -234,6 +270,7 @@ def submit_plate_part(passport: dict[str, Any], cad_payload: dict[str, Any]) -> 
             "tool": tool_name,
             "cad_file_path": str(cad_payload.get("cad_file_path", dxf_path)),
             "dxf_path": dxf_path,
+            "dxf_mtime": os.stat(dxf_path).st_mtime_ns,
             "part_type": "plate",
             "part": part,
             "bom": [summary],
