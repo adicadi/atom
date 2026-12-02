@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """AtomLine 7-stage Material Passport, Process Planner, Trial Runner (v0 -> v1), and Learning loop.
 
-Stages 1 (research) and 2 (cad) use clean placeholder structures so teammates can
-drop in real Feynman/Tavily Research and CadCraft outputs without changing the
-downstream contract (Stages 3-7).
+Stage 1 (research) runs live Tavily web research paired with deterministic ISO 4065/4427
+pipe sizing. Stage 2 (cad) uses a clean placeholder structure until SolidCraft/CadCraft
+dimensions are attached via /passport/cad.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import time
@@ -15,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from pipe_engineering import PipeOrder, calculate_pipe_design
+from research import run_pipe_research
 
 ATOMLINE_DIR = Path(__file__).resolve().parent
 PASSPORT_PATH = ATOMLINE_DIR / "passport.json"
@@ -35,9 +37,9 @@ def default_passport() -> dict[str, Any]:
         },
         "stages": {
             "research": {
-                "status": "placeholder",
-                "owner": "teammate-research",
-                "placeholder": True,
+                "status": "pending",
+                "owner": "tavily-research",
+                "placeholder": False,
                 "data": {
                     "material_grade": "PE100-Blend-15R",
                     "standard": "ISO 4427 / ISO 4065",
@@ -45,11 +47,12 @@ def default_passport() -> dict[str, Any]:
                     "min_wall_mm": 10.0,
                     "shrinkage_pct": 2.6,
                     "required_tests": [
-                        "Hydrostatic pressure test (20C / 100h, simulated)",
-                        "Melt flow rate (MFR)",
-                        "Density & carbon black dispersion",
+                        "Hydrostatic pressure test (ISO 1167, 20C / 100h)",
+                        "Melt flow rate (MFR, ISO 1133)",
+                        "Density & carbon black dispersion (ISO 18553)",
                     ],
-                    "citations": ["[placeholder: attach Feynman/Tavily ISO 4427 citations]"],
+                    "citations": [],
+                    "sources": [],
                 },
             },
             "cad": {
@@ -139,6 +142,73 @@ def load_passport() -> dict[str, Any]:
 def save_passport(passport: dict[str, Any]) -> None:
     passport["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     PASSPORT_PATH.write_text(json.dumps(passport, indent=2) + "\n", encoding="utf-8")
+
+
+def run_research_stage(
+    passport: dict[str, Any],
+    *,
+    query: str | None = None,
+    depth: str = "advanced",
+    max_results: int = 5,
+    save: bool = True,
+) -> dict[str, Any]:
+    """Run live Tavily web research for Stage 1 and combine with deterministic ISO 4065 math."""
+    order_cfg = passport["order"]
+    od_mm = float(order_cfg.get("outer_diameter_mm", 110.0))
+    pressure_bar = float(order_cfg.get("pressure_bar", 16.0))
+    life_years = int(order_cfg.get("design_life_years", 50))
+    cost_red = float(order_cfg.get("target_cost_reduction_pct", 10.0))
+
+    calc = calculate_pipe_design(
+        PipeOrder(
+            outer_diameter_mm=od_mm,
+            pressure_bar=pressure_bar,
+            design_life_years=life_years,
+            target_cost_reduction_pct=cost_red,
+        )
+    )
+    design = calc["design"]
+    tooling = calc["cad_tooling"]
+
+    tavily = run_pipe_research(
+        outer_diameter_mm=od_mm,
+        pressure_bar=pressure_bar,
+        sdr=float(design["sdr"]),
+        material_grade=str(design["material_grade"]),
+        custom_query=query,
+        depth=depth,
+        max_results=max_results,
+    )
+
+    passport["stages"]["research"] = {
+        "status": "done" if tavily["ok"] else "error",
+        "owner": "tavily-research",
+        "placeholder": False,
+        "data": {
+            "material_grade": design["material_grade"],
+            "standard": design["standard"],
+            "sdr": design["sdr"],
+            "min_wall_mm": design["nominal_wall_mm"],
+            "target_wall_mm": design["target_wall_mm"],
+            "shrinkage_pct": tooling["shrinkage_compensation_pct"],
+            "required_tests": [
+                "Hydrostatic pressure test (ISO 1167, 20C / 100h)",
+                "Melt flow rate (MFR, ISO 1133)",
+                "Density & carbon black dispersion (ISO 18553)",
+            ],
+            "engine": tavily["engine"],
+            "search_depth": tavily["search_depth"],
+            "retrieved_at": tavily["retrieved_at"],
+            "queries": tavily["queries"],
+            "summary": tavily["summary"],
+            "citations": tavily["citations"],
+            "sources": tavily["sources"],
+            "errors": tavily["errors"],
+        },
+    }
+    if save:
+        save_passport(passport)
+    return passport
 
 
 def submit_cad_design(passport: dict[str, Any], cad_payload: dict[str, Any]) -> dict[str, Any]:
@@ -467,3 +537,17 @@ def record_learning_lesson(
     }
     save_passport(passport)
     return passport
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="AtomLine Material Passport pipeline helper")
+    parser.add_argument("--run-research", action="store_true", help="Run live Tavily research for Stage 1 and save passport.json")
+    parser.add_argument("--query", type=str, default=None, help="Optional custom Tavily query")
+    parser.add_argument("--depth", choices=("basic", "advanced"), default="advanced")
+    parser.add_argument("--max-results", type=int, default=5)
+    args = parser.parse_args()
+
+    passport = load_passport()
+    if args.run_research:
+        passport = run_research_stage(passport, query=args.query, depth=args.depth, max_results=args.max_results)
+    print(json.dumps(passport["stages"]["research"], indent=2))

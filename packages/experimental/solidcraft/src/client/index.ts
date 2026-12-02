@@ -68,7 +68,9 @@ function registerUi(ctx: Context): void {
   }), 'solidcraft: tab type')
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab', key: SOLIDCRAFT_ID, locale: NS,
-    inject: (sessionId: string): SolidcraftInjected => ({ attach: iframe => frames.attach(brandString<SessionId>(sessionId), iframe) }),
+    inject: (sessionId: string): SolidcraftInjected => ({
+      attach: (iframe, hooks) => frames.attach(brandString<SessionId>(sessionId), iframe, hooks),
+    }),
   }, SolidcraftBody)), 'solidcraft: tab body')
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab.title', key: SOLIDCRAFT_ID,
@@ -133,7 +135,9 @@ async function answer(
   ctx: Context, frames: SolidcraftFrames, sessionId: SessionId, request: SolidcraftRequest, signal: AbortSignal,
 ): Promise<void> {
   const open = ctx.sidebarRight.openTabs.getSnapshot().some(tab => tab.sessionId === sessionId && tab.kind === SOLIDCRAFT_KIND)
-  if (!open) ctx.sidebarRight.openTabIn(sessionId, SOLIDCRAFT_KIND)
+  const focusTab = !open || (request.method === 'engine.execute'
+    && (request.params.command === 'file.new' || request.params.command === 'sketch.insert_dxf'))
+  if (focusTab) ctx.sidebarRight.openTabIn(sessionId, SOLIDCRAFT_KIND)
   let reply: SolidcraftReply
   try {
     const wait = AbortSignal.any([signal, AbortSignal.timeout(request.timeoutMs)])

@@ -47,7 +47,7 @@ async def main() -> None:
 
             q = data(await call("submit_intake", {"run_id": rid, "fields": {"flange_type": "blind", "dn": 100, "pn": 16, "medium": "cooling water", "material_preference": "P265GH", "quantity": 20}}))
             print("clarify questions:", [x["field"] for x in q["questions"]])
-            q = data(await call("submit_intake", {"run_id": rid, "fields": {**q["intake"], "design_pressure_bar": 16, "design_temperature_c": 60}}))
+            q = data(await call("submit_intake", {"run_id": rid, "fields": {**q["intake"], "design_pressure_bar": 16, "design_temperature_c": 60, "user_answers": {"design_temperature_c": "60 C cooling water"}}}))
             print("intake complete:", q["complete"])
 
             hits = data(await call("search_company_docs", {"query": "DN100 PN16 water blind P265GH", "run_id": rid, "top_k": 3}))

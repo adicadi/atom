@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type { SolidcraftFrameHooks } from './frames.ts'
 import type {} from './locales.ts'
 import css from './SolidcraftBody.module.css'
 
@@ -17,7 +18,7 @@ const ATOMLINE_DASHBOARD_SRC = 'http://127.0.0.1:8765/'
 /** Services the plugin injects into the body. */
 export interface SolidcraftInjected {
   /** Register the mounted iframe for this tab's Session; returns the disposer run when it unmounts. */
-  readonly attach: (iframe: HTMLIFrameElement) => () => void
+  readonly attach: (iframe: HTMLIFrameElement, hooks?: SolidcraftFrameHooks) => () => void
 }
 
 /** Props of the SolidCraft tab body. */
@@ -32,27 +33,61 @@ export function SolidcraftBody({ attach, t }: SolidcraftBodyProps): ReactNode {
   const frame = useRef<HTMLIFrameElement>(null)
   const [view, setView] = useState<'cad' | 'factory'>('cad')
   const manualOverride = useRef(false)
+  const building = useRef(false)
+  const mounted = useRef(true)
 
-  useEffect(() => frame.current === null ? undefined : attach(frame.current), [attach])
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+
+  useEffect(() => {
+    if (frame.current === null) return undefined
+    return attach(frame.current, {
+      onBuildStart: () => {
+        building.current = true
+        manualOverride.current = false
+        setView('cad')
+      },
+      onBuildSaved: () => {
+        building.current = false
+        if (manualOverride.current) return
+        void (async () => {
+          try {
+            const res = await fetch(`${ATOMLINE_DASHBOARD_SRC}passport`)
+            if (res.ok && mounted.current && !manualOverride.current) setView('factory')
+          } catch (_error) {
+            // Local AtomLine bridge is optional and may not be running.
+          }
+        })()
+      },
+    })
+  }, [attach])
 
   useEffect(() => {
     let active = true
     const pollPassport = async (): Promise<void> => {
-      if (manualOverride.current) return
+      if (manualOverride.current || building.current) return
       try {
         const res = await fetch(`${ATOMLINE_DASHBOARD_SRC}passport`)
         if (!res.ok) return
         const data = await res.json() as {
           stages?: {
+            cad?: { status?: string; placeholder?: boolean }
+            design_check?: { status?: string }
             process_planner?: { status?: string }
             trial?: { status?: string }
             production?: { status?: string }
           }
         }
         const stg = data.stages
-        const pastCad = stg?.process_planner?.status !== 'pending'
-          || stg?.trial?.status !== 'pending'
-          || stg?.production?.status !== 'pending'
+        if (stg === undefined) return
+        const cadDone = stg.cad?.status === 'done' && stg.cad.placeholder === false
+        const pastCad = cadDone
+          || stg.design_check?.status === 'approved'
+          || (stg.process_planner?.status !== undefined && stg.process_planner.status !== 'pending')
+          || (stg.trial?.status !== undefined && stg.trial.status !== 'pending')
+          || (stg.production?.status !== undefined && stg.production.status !== 'pending')
         if (active && pastCad) setView('factory')
       } catch (_error) {
         // Local AtomLine bridge is optional and may not be running.

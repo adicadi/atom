@@ -10,23 +10,82 @@
   },
   "stages": {
     "research": {
-      "status": "placeholder",
-      "owner": "teammate-research",
-      "placeholder": true,
+      "status": "done",
+      "owner": "tavily-research",
+      "placeholder": false,
       "data": {
         "material_grade": "PE100-Blend-15R",
-        "standard": "ISO 4427 / ISO 4065",
+        "standard": "ISO 4427 (non-potable / industrial blend)",
         "sdr": 11.0,
         "min_wall_mm": 10.0,
+        "target_wall_mm": 10.28,
         "shrinkage_pct": 2.6,
         "required_tests": [
-          "Hydrostatic pressure test (20C / 100h, simulated)",
-          "Melt flow rate (MFR)",
-          "Density & carbon black dispersion"
+          "Hydrostatic pressure test (ISO 1167, 20C / 100h)",
+          "Melt flow rate (MFR, ISO 1133)",
+          "Density & carbon black dispersion (ISO 18553)"
         ],
+        "engine": "tavily",
+        "search_depth": "advanced",
+        "retrieved_at": "2026-12-02T13:43:42Z",
+        "queries": [
+          "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065",
+          "ISO 4427 ISO 1167 hydrostatic pressure test MFR carbon black dispersion PE100-Blend-15R pipe extrusion"
+        ],
+        "summary": "The wall thickness of a PN16 HDPE pipe with DN110 and SDR11 is 10.0 mm. This is calculated by dividing the outside diameter (110 mm) by the Standard Dimension Ratio (11). The sources confirm that SDR11 corresponds to PN16, and the nominal wall thickness for DN110 SDR11 is 10.0 mm, rounded to the nearest standard series as per ISO 4427. The sources indicate that ISO 4427 certification involves requirements for piping systems made from polyethylene (PE) for water conveyance, including hydrostatic pressure testing at 20\u00b0C and 80\u00b0C, melt flow rate (MFR) validation, and carbon black dispersion verification. ISO 1167 is a test method used to measure the pressure a pipe can withstand, but the pass/fail criteria depend on the referenced product standard, such as ISO 4427. For PE100 pipes, the technical data sheet specifies compliance with ISO 4427 and ISO 1167 for hydrostatic strength at 20\u00b0C and 80\u00b0C, with specific values for pressure resistance. The sources do not provide a definitive answer regarding specific MFR values for PE100 compounds.",
         "citations": [
-          "[placeholder: attach Feynman/Tavily ISO 4427 citations]"
-        ]
+          "HDPE pipe specifications iso 4427 - Puhui Industry \u2014 https://www.phtopindustry.com/hdpe-pipe-specifications-iso-4427",
+          "HDPE Pipe Sizes Chart: Complete DN20 to DN2000mm Reference for Engineers and Buyers \u2014 https://spiralpipe.goldsupplier.com/blog/38469.html",
+          "Manufacturing And Inspection Standards For HDPE Pipes - News - News \u2014 https://www.worldironsteel.com/news/manufacturing-and-inspection-standards-for-hdp-85268334.html",
+          "Tama\u00f1os de tuber\u00eda HDPE, tabla SDR y PN (DN20\u2013DN1600): C\u00f3mo elegir | IFAN \u2014 https://www.ifanholding.com/es/news/hdpe-pipe-sizes",
+          "HDPE Pipe Size Chart \u2014 OD, SDR, Wall Thickness & Weight \u2014 https://hdpefactory.com/resources/hdpe-pipe-dimensions",
+          "ISO 4427 Certification | Lawful Journey \u2014 https://www.lawfuljourney.com/iso-4427.html"
+        ],
+        "sources": [
+          {
+            "title": "HDPE pipe specifications iso 4427 - Puhui Industry",
+            "url": "https://www.phtopindustry.com/hdpe-pipe-specifications-iso-4427",
+            "snippet": "2. Wall thickness and SDR\n\nStandard dimension ratio (SDR) = outer diameter/wall thickness, common series:\n\n|  |  |\n --- |\n| SDR Value | Nominal pressure (PN) |\n| SDR11 | PN16 |\n| SDR17 | PN10 |\n| SDR21 | PN8 |\n\nWall thickness tolerance requirement: +0.2emax (maximum deviation does not exceed 20% of the nominal value)\n\n## Mechanical performance indicators\n\n1. Short-term performance test\n\nLongitudinal shrinkage (110\u00b0C): \u22643% (ISO 2505)\n\nElongation at break: \u2265350% (ISO 6259-1)\n\nResistance to rapid crack propagation (RCP): Pass S4 test (PE100 requirement)\n\n2. Long-term hydrostatic strength\n\nPass IS",
+            "score": 0.7341,
+            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
+          },
+          {
+            "title": "HDPE Pipe Sizes Chart: Complete DN20 to DN2000mm Reference for Engineers and Buyers",
+            "url": "https://spiralpipe.goldsupplier.com/blog/38469.html",
+            "snippet": "### Standard Dimension Ratio (SDR)\n\nSDR equals OD divided by minimum wall thickness. A lower SDR means a thicker wall and higher pressure rating. SDR 11 is thick-wall, high-pressure pipe. SDR 41 is thin-wall, low-pressure pipe.\n\n### Pressure Rating (PN)\n\nPN stands for Pressure Nominal and is expressed in bar. PE100 pipe at SDR 11 is rated PN16, or approximately 16 bar working pressure at 20\u00b0C.\n\n### Wall Thickness\n\nWall thickness is calculated from OD and SDR. For DN110 SDR 11 pipe, wall thickness equals 110 \u00f7 11 = 10.0mm.\n\n## Standard PE100 Pipe Chart: DN20 to DN2000mm\n\nThe table below summari",
+            "score": 0.6936,
+            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
+          },
+          {
+            "title": "Manufacturing And Inspection Standards For HDPE Pipes - News - News",
+            "url": "https://www.worldironsteel.com/news/manufacturing-and-inspection-standards-for-hdp-85268334.html",
+            "snippet": "ISO 4427:2019This standard applies to HDPE pipes for water supply, specifying requirements for materials, dimensions, performance, and testing methods. It mandates that pipes use high-density polyethylene raw materials of PE80 or PE100 grades, with the Melt Flow Rate (MFR) meeting specific ranges. The outer diameter and wall thickness tolerances must comply with the design of the SDR (Standard Dimension Ratio) series. For example, SDR11 corresponds to the pressure class PN16 (1.6MPa), and SDR17 corresponds to PN10 (1.0MPa).",
+            "score": 0.6898,
+            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
+          },
+          {
+            "title": "Tama\u00f1os de tuber\u00eda HDPE, tabla SDR y PN (DN20\u2013DN1600): C\u00f3mo elegir | IFAN",
+            "url": "https://www.ifanholding.com/es/news/hdpe-pipe-sizes",
+            "snippet": "Accesorio de compresi\u00f3n HDPE de IFAN\n\nAccesorio de compresi\u00f3n HDPE de la gama HDPE de IFAN\n\n## Tabla completa de espesores de pared de HDPE (PE100, por OD y SDR)\n\nLa tabla de SDR a presi\u00f3n anterior indica la clase. Esta tabla indica los mil\u00edmetros. Para cualquier tuber\u00eda de HDPE m\u00e9trica, el espesor de pared es simplemente el OD dividido por el n\u00famero SDR, redondeado a la serie est\u00e1ndar seg\u00fan ISO 4427 / EN 12201 / DIN 8074. As\u00ed, una tuber\u00eda DN110 con SDR11 tiene un espesor nominal de 110 / 11 = 10.0 mm. La siguiente tabla enumera el espesor nominal para los grados SDR que un comprador mayorista",
+            "score": 0.6587,
+            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
+          },
+          {
+            "title": "HDPE Pipe Size Chart \u2014 OD, SDR, Wall Thickness & Weight",
+            "url": "https://hdpefactory.com/resources/hdpe-pipe-dimensions",
+            "snippet": "HDPE Pipe Size Chart technical specifications\n\n| Source | ISO 4427-2:2007, Table 2 (wall thicknesses) |\n| Size range | DN16 to DN2000 nominal outside diameter |\n| SDR series | 41, 33, 26, 21, 17, 13.6, 11, 9, 7.4 |\n| Pressure basis | PN at 20 \u00b0C, C = 1.25, PE100 (MRS 10 MPa) |\n| Wall tolerance | ISO 11922-1 grade V: (0.1 emin + 0.1) mm rounded up |\n| Density for mass | 0.955 g/cm\u00b3 (PE100 compound) |\n\n## Minimum wall thickness by nominal size and SDR\n\nMinimum wall thickness emin in mm, ISO 4427-2:2007 Table 2. A dash means the standard does not list that SDR for that size. [...] ## Frequently a",
+            "score": 0.6516,
+            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
+          },
+          {
+            "title": "ISO 4427 Certification | Lawful Journey",
+            "url": "https://www.lawfuljourney.com/iso-4427.html",
+            "snippet": "ISO 4427 specifies requirements for piping systems made from polyethylene (PE) intended for human consumption water conveyance, raw water, and general pressure drainage. Our technical team assists in establishing in-house laboratory controls and third-party NABL test verification.\n\n Covers PE 40, PE 63, PE 80, and PE 100 polyethylene raw materials\n Hydrostatic pressure testing at 20\u00b0C and 80\u00b0C (100h / 1000h resistance)\n Oxidation Induction Time (OIT) & Carbon black dispersion verification\n Mandatory qualification for Jal Jeevan Mission, smart cities, and export tenders\n\nStart ISO 4427 Pipe Cer",
+            "score": 0.6195,
+            "query": "ISO 4427 ISO 1167 hydrostatic pressure test MFR carbon black dispersion PE100-Blend-15R pipe extrusion"
+          }
+        ],
+        "errors": []
       }
     },
     "cad": {
@@ -95,5 +154,5 @@
       "data": null
     }
   },
-  "updated_at": "2026-12-02T12:16:13Z"
+  "updated_at": "2026-12-02T13:43:45Z"
 }

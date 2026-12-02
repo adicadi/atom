@@ -824,8 +824,9 @@
     let nextAction = { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
 
     function computeNextAction(passport) {
-      if (!passport || !passport.stages) return { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
+      if (!passport || !passport.stages) return { path: '/pipeline/research', body: {}, label: 'Run Research (Tavily)' };
       const s = passport.stages;
+      if (s.research && s.research.status !== 'done') return { path: '/pipeline/research', body: {}, label: 'Run Research (Tavily)' };
       if (s.design_check.status !== 'approved') return { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
       if (s.process_planner.status !== 'done') return { path: '/pipeline/plan', body: { throughput_kg_per_hr: 300, saw_length_m: 6 }, label: 'Run Process Planner (v0)' };
       if (s.trial.status === 'pending') return { path: '/pipeline/trial', body: { simulate_v0_tweak: true }, label: 'Run Trial (v0 to v1)' };
@@ -977,6 +978,12 @@
           }).join('');
 
           const lines = [];
+          const rs = stg.research && stg.research.data;
+          if (stg.research && stg.research.status === 'done' && rs) {
+            const cites = (rs.sources || []).slice(0, 3);
+            const citeLinks = cites.map((c) => `<a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.title || c.url}</a>`).join(' · ');
+            lines.push(`<div><strong>Research (Tavily):</strong> ${rs.material_grade} · ${rs.standard} · ${(rs.citations || []).length} citations${citeLinks ? ` — ${citeLinks}` : ''}</div>`);
+          }
           const pp = stg.process_planner && stg.process_planner.data;
           if (pp && pp.recipe) {
             lines.push(`<div>Recipe <strong>${pp.recipe.version}</strong> · ${pp.recipe.haul_off_speed_m_per_min} m/min (${pp.recipe.throughput_kg_per_hr} kg/hr) · saw ${pp.recipe.saw_length_m} m</div>`);
@@ -993,7 +1000,7 @@
             lines.push(`<div><strong>Lesson saved:</strong> ${lr.lesson}</div>`);
           }
           if (!lines.length) {
-            lines.push('<div>Research and CAD use teammate placeholders. Approve Gate 1 to run Process Planner.</div>');
+            lines.push('<div>Run Tavily Research to attach ISO 4427 / 4065 citations, then approve Gate 1 to run Process Planner.</div>');
           }
           document.getElementById('passportSummary').innerHTML = lines.join('');
         }

@@ -25,8 +25,9 @@ All stages share one **Material Passport** at `GET http://127.0.0.1:8765/passpor
 curl -s http://127.0.0.1:8765/passport
 ```
 
-### Stage 1 & 2 — Research & CAD (SolidCraft 3D / CadCraft 2D)
+### Stage 1 & 2 — Research & CAD (CadCraft 2D -> SolidCraft 3D -> AtomLine 3D)
 - Read `stages.research` and `stages.cad` from `/passport` (or run `python3 /Users/adicadi/Aditya/Projects/deepseek-harness/atomline/pipe_engineering.py --od 110 --pressure 16 --life 50 --cost-reduction 10` for custom orders).
+- Whenever the user asks for a **2D drawing** in **CadCraft**, finish the 2D DXF (`cadcraft_save`), then automatically bring it into **SolidCraft 3D** (`solidcraft_new_design` -> `solidcraft_insert_cadcraft_drawing` -> `solid.extrude` -> `solidcraft_measure` -> `solidcraft_save`). Saving the `.sc` design automatically transitions the sidebar to **AtomLine 3D**.
 - After modeling the HDPE pipe / die / mandrel / vacuum sizing sleeve in **SolidCraft 3D** (or **CadCraft 2D**), link the CAD model directly into the Material Passport & live 3D factory (this also runs Stage 3 Design Check automatically and returns `retry` feedback if any dimension is out of ISO tolerance):
 ```sh
 curl -s -X POST http://127.0.0.1:8765/passport/cad \

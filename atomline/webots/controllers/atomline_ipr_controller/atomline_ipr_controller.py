@@ -42,6 +42,7 @@ from pipeline import (  # noqa: E402
     load_passport,
     record_learning_lesson,
     run_process_planner,
+    run_research_stage,
     run_trial_simulation,
     save_passport,
     submit_cad_design,
@@ -343,6 +344,32 @@ class AtomLineController:
             self._log_event(source, f"Reset Material Passport {self.passport['passport_id']}")
             return self.passport
 
+    def pipeline_research(self, payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "operator"))
+        query = payload.get("query")
+        depth = str(payload.get("depth", "advanced"))
+        max_results = int(payload.get("max_results", 5))
+        with self.lock:
+            snapshot = json.loads(json.dumps(self.passport))
+        updated = run_research_stage(
+            snapshot,
+            query=str(query) if query else None,
+            depth=depth,
+            max_results=max_results,
+            save=False,
+        )
+        with self.lock:
+            self.passport["stages"]["research"] = updated["stages"]["research"]
+            save_passport(self.passport)
+            res = self.passport["stages"]["research"]
+            n_cites = len((res.get("data") or {}).get("citations") or [])
+            if res["status"] == "done":
+                self._log_event(source, f"Tavily Research completed ({n_cites} ISO/material citations attached to Material Passport)")
+            else:
+                errs = "; ".join((res.get("data") or {}).get("errors") or ["unknown error"])
+                self._log_event(source, f"Tavily Research failed: {errs}")
+            return self.passport
+
     def submit_cad(self, payload: dict[str, Any]) -> dict[str, Any]:
         source = str(payload.get("source", "atom"))
         with self.lock:
@@ -604,6 +631,8 @@ def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
                 self._send_json(200, ctrl.apply_command(payload))
             elif self.path == "/passport/reset":
                 self._send_json(200, ctrl.reset_passport(payload))
+            elif self.path == "/pipeline/research":
+                self._send_json(200, ctrl.pipeline_research(payload))
             elif self.path == "/passport/cad":
                 self._send_json(200, ctrl.submit_cad(payload))
             elif self.path == "/pipeline/gate1-approve":
