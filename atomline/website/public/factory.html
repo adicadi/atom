@@ -1,0 +1,1661 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AtomLine — HDPE Pipe Factory</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f4f1;
+      --surface: #ffffff;
+      --surface-subtle: #efefe9;
+      --surface-hover: #e7e6df;
+      --border: rgba(17, 20, 24, 0.09);
+      --border-strong: rgba(17, 20, 24, 0.18);
+      --text-primary: #14171c;
+      --text-secondary: #4e5663;
+      --text-muted: #767f8e;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: rgba(29, 78, 216, 0.08);
+      --ok: #0f766e;
+      --ok-bg: rgba(15, 118, 110, 0.08);
+      --warn: #b45309;
+      --warn-bg: rgba(180, 83, 9, 0.09);
+      --crit: #b91c1c;
+      --crit-bg: rgba(185, 28, 28, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+      --radius-panel: 12px;
+      --radius-card: 10px;
+      --radius-control: 8px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-item strong {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .dot.offline {
+      background: var(--crit);
+    }
+
+    /* Quiet inline 7-stage stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+
+    .step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(17, 20, 24, 0.18);
+      flex-shrink: 0;
+    }
+
+    .step.done, .step.approved {
+      color: var(--text-primary);
+    }
+
+    .step.done .step-dot, .step.approved .step-dot {
+      background: var(--ok);
+    }
+
+    .step.running {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .step.running .step-dot {
+      background: var(--accent);
+    }
+
+    .step-sep {
+      color: var(--border-strong);
+      font-size: 11px;
+      user-select: none;
+    }
+
+    /* Main grid: collapses cleanly when embedded in Atom's right sidebar */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .surface-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .surface-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .mono-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    /* 3D Studio Viewport */
+    .stage-card {
+      padding: 12px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: var(--radius-control);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(17, 20, 24, 0.06);
+    }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: #eaeae4;
+      border: 1px solid var(--border);
+    }
+
+    #factoryCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #factoryCanvas:active {
+      cursor: grabbing;
+    }
+
+    .stage-hud {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .hud-tag {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-tag strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .stage-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    /* Key figures strip */
+    .figures {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .figure {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .figure-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .figure-val {
+      font-size: 22px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .figure-val.ok { color: var(--ok); }
+    .figure-val.warn { color: var(--warn); }
+    .figure-val.crit { color: var(--crit); }
+
+    .figure-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Precision ISO Tolerance Bar */
+    .tol-track {
+      position: relative;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .tol-safe {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 25%;
+      width: 45%;
+      background: rgba(15, 118, 110, 0.18);
+    }
+
+    .tol-needle {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--ok);
+      transform: translateX(-50%);
+      transition: left 200ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .tol-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    /* Alerts */
+    .alerts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alert-box {
+      padding: 12px;
+      border-radius: var(--radius-control);
+      background: var(--warn-bg);
+      border: 1px solid rgba(180, 83, 9, 0.22);
+      border-left: 3px solid var(--warn);
+    }
+
+    .alert-box.critical {
+      background: var(--crit-bg);
+      border-color: rgba(185, 28, 28, 0.22);
+      border-left-color: var(--crit);
+    }
+
+    .alert-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .alert-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-right: 6px;
+    }
+
+    .alert-rec {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Buttons: strictly ONE primary CTA at a time */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button.btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 100ms var(--ease);
+    }
+
+    button.btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    button.btn:active {
+      transform: scale(0.98);
+    }
+
+    button.btn:focus-visible,
+    .seg-btn:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.btn-primary {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    button.btn-primary:hover {
+      background: #272c35;
+      border-color: #272c35;
+    }
+
+    button.btn-danger {
+      color: var(--crit);
+      border-color: rgba(185, 28, 28, 0.35);
+      background: var(--crit-bg);
+    }
+
+    button.btn-danger:hover {
+      background: rgba(185, 28, 28, 0.14);
+    }
+
+    button.btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .passport-detail {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .marking-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Disclosure for fault injection & manual overrides (keeps primary UI calm) */
+    details.sim-drawer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    details.sim-drawer summary {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    details.sim-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .drawer-body {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Activity log */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 60px 64px minmax(0, 1fr);
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      align-items: baseline;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .log-src {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .log-src.atom {
+      color: var(--accent);
+    }
+
+    .log-msg {
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stage-box {
+        height: 300px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .shell {
+        padding: 12px;
+      }
+      .figures {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,2.5 20.5,7.25 20.5,16.75 12,21.5 3.5,16.75 3.5,7.25" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+            <path d="M12 6.8L16.8 16.5H14.5L13.5 14.3H10.5L9.5 16.5H7.2L12 6.8ZM11.3 12.5H12.7L12 10.7L11.3 12.5Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AtomLine</h1>
+          <div class="brand-sub">HDPE pipe extrusion line</div>
+        </div>
+      </div>
+
+      <div class="meta-strip" role="status" aria-live="polite">
+        <span class="meta-item"><span id="connDot" class="dot" aria-hidden="true"></span><span id="connLabel">Connected</span></span>
+        <span class="meta-item">Order <strong id="order">ORD-110-PN16</strong></span>
+        <span class="meta-item">Mode <strong id="mode">advisory</strong></span>
+        <span class="meta-item">Robot <strong id="robot">idle</strong></span>
+      </div>
+    </header>
+
+    <nav class="stepper" id="pipelineBar" aria-label="Material Passport stages"></nav>
+
+    <main class="layout">
+      <div class="col">
+        <section class="surface stage-card" aria-label="Live 3D factory floor">
+          <div class="stage-toolbar">
+            <div class="seg-group" role="group" aria-label="Camera view">
+              <button type="button" class="seg-btn active" data-cam="overview">Overview</button>
+              <button type="button" class="seg-btn" data-cam="extruder">Extruder</button>
+              <button type="button" class="seg-btn" data-cam="gauge">Gauge</button>
+              <button type="button" class="seg-btn" data-cam="robot">Sorting cell</button>
+            </div>
+            <div class="action-row">
+              <button type="button" id="pcToggle" class="btn btn-sm" aria-pressed="true">3D point cloud: On</button>
+              <button type="button" id="motionToggle" class="btn btn-sm" aria-pressed="false">Pause 3D</button>
+            </div>
+          </div>
+
+          <div class="stage-box">
+            <canvas id="factoryCanvas" aria-label="Interactive 3D view of the HDPE pipe extrusion line and sorting robot"></canvas>
+            <div id="viewportFallback" class="stage-fallback">
+              3D viewport unavailable in this browser session. Live telemetry and controls remain active.
+            </div>
+            <div class="stage-hud" aria-hidden="true">
+              <span class="hud-tag">OD <strong id="hudOd">110 mm</strong></span>
+              <span class="hud-tag">Wall <strong id="hudWall">10.28 mm</strong></span>
+              <span class="hud-tag">Belt <strong id="hudBelt">1.18 m/min</strong></span>
+              <span class="hud-tag">3D-AD score <strong id="hudScore">0.00</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="figures" aria-label="Production metrics">
+          <div class="figure">
+            <div class="figure-label">Wall thickness</div>
+            <div id="wallVal" class="figure-val">10.28 mm</div>
+            <div class="figure-sub">Target <span id="targetWall">10.28</span> / Min <span id="minWall">10.00</span></div>
+          </div>
+          <div class="figure">
+            <div class="figure-label">Haul-off speed</div>
+            <div id="speedVal" class="figure-val">1.18 m/min</div>
+            <div class="figure-sub">Screw <span id="rpm">48.0</span> RPM / Load <span id="load">68.0</span>%</div>
+          </div>
+          <div class="figure">
+            <div class="figure-label">Good / scrap</div>
+            <div class="figure-val"><span id="good">0</span> / <span id="scrap">0</span></div>
+            <div class="figure-sub">Ovality <span id="ovality">0.65</span> mm</div>
+          </div>
+          <div class="figure">
+            <div class="figure-label">Resin saved</div>
+            <div id="resinVal" class="figure-val ok">0.00 kg</div>
+            <div class="figure-sub">$<span id="resinUsd">0.00</span> vs baseline</div>
+          </div>
+        </section>
+
+        <section class="surface" aria-label="ISO 4065 wall tolerance window">
+          <div class="surface-head">
+            <h2 class="surface-title">ISO 4065 wall tolerance</h2>
+            <span id="tolStatus" class="mono-note">Within target band</span>
+          </div>
+          <div class="tol-track">
+            <div class="tol-safe"></div>
+            <div id="tolMarker" class="tol-needle" style="left: 50%"></div>
+          </div>
+          <div class="tol-ticks">
+            <span id="scaleMin">9.50 mm</span>
+            <span id="scaleIso">ISO min 10.00 mm</span>
+            <span id="scaleTarget">Target 10.28 mm</span>
+            <span id="scaleMax">11.50 mm</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="surface" aria-label="Next pipeline action">
+          <div class="surface-head">
+            <h2 class="surface-title">Material Passport</h2>
+            <span id="passportId" class="mono-note">MP</span>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="nextStageBtn" class="btn btn-primary" onclick="runNextStage()">Gate 1: Approve design</button>
+            <button type="button" class="btn" onclick="postPipeline('/passport/reset', {})">Reset</button>
+          </div>
+
+          <div id="passportSummary" class="passport-detail">
+            <div>Approve Gate 1 to run Process Planner</div>
+          </div>
+
+          <details class="sim-drawer">
+            <summary>Operator overrides and fault simulation</summary>
+            <div class="drawer-body">
+              <div class="action-row">
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'set_haul_off_speed', value:1.18, approved:true})">Nominal 1.18 m/min</button>
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'set_haul_off_speed', value:1.28, approved:true})">Speed up 1.28 m/min</button>
+                <button type="button" class="btn btn-sm" onclick="changeover(160)">Order 160 mm</button>
+                <button type="button" class="btn btn-sm" onclick="changeover(110)">Order 110 mm</button>
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'inject_fault', wall_drift_mm:0.85})">Inject wall drift</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="sendCmd({action:'inject_fault', defect:'surface_bubble'})">Inject defect</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="sendCmd({action:'reject_part', approved:true})">Divert scrap</button>
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'clear_fault'})">Clear faults</button>
+              </div>
+              <div class="seg-group" role="group" aria-label="Safety mode">
+                <button type="button" id="modeShadow" class="seg-btn" onclick="sendCmd({action:'set_mode', mode:'shadow'})">Shadow</button>
+                <button type="button" id="modeAdvisory" class="seg-btn active" onclick="sendCmd({action:'set_mode', mode:'advisory'})">Advisory</button>
+                <button type="button" id="modeClosed" class="seg-btn" onclick="sendCmd({action:'set_mode', mode:'closed_loop'})">Closed loop</button>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="surface" aria-label="Live alerts">
+          <div class="surface-head">
+            <h2 class="surface-title">Alerts</h2>
+          </div>
+          <div id="alerts" class="alerts-stack" role="status" aria-live="polite">
+            <div class="empty">All parameters within ISO tolerance</div>
+          </div>
+        </section>
+
+        <section class="surface" aria-label="Activity log">
+          <div class="surface-head">
+            <h2 class="surface-title">Activity log</h2>
+          </div>
+          <div id="activity" class="log-list">
+            <div class="empty">Waiting for Atom or operator actions</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.__ATOMLINE_STATE__ = {
+      outer_diameter_mm: 110,
+      nominal_wall_mm: 10.0,
+      target_wall_mm: 10.28,
+      measured_wall_mm: 10.28,
+      haul_off_speed_m_per_min: 1.18,
+      surface_defect_detected: false,
+      robot_action: 'idle',
+      mode: 'advisory',
+      passport: null,
+      paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    };
+
+    let nextAction = { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
+    let useLocalSim = false;
+
+    const localSim = (() => {
+      function freshPassport() {
+        return {
+          passport_id: 'MP-20261202-110-PN16',
+          stages: {
+            research: { status: 'placeholder' },
+            cad: { status: 'placeholder' },
+            design_check: { status: 'done' },
+            process_planner: { status: 'pending', data: null },
+            trial: { status: 'pending', rounds: [], data: null },
+            production: { status: 'pending' },
+            learning: { status: 'pending', data: null },
+          },
+        };
+      }
+      const st = {
+        order_id: 'ORD-110-PN16',
+        mode: 'advisory',
+        spec: { outer_diameter_mm: 110, nominal_wall_mm: 10.0, target_wall_mm: 10.28 },
+        live: {
+          measured_wall_mm: 10.28,
+          haul_off_speed_m_per_min: 1.18,
+          screw_rpm: 48.0,
+          motor_load_pct: 68.4,
+          measured_ovality_mm: 0.61,
+          surface_defect_detected: false,
+          robot_action: 'placing_to_good_pallet',
+        },
+        counters: { good_segments: 12, scrap_segments: 0, resin_saved_kg: 1.84, resin_saved_usd: 3.05 },
+        wall_drift_mm: 0,
+        reject_ticks: 0,
+        passport: freshPassport(),
+        activity_log: [
+          { time: new Date().toTimeString().slice(0, 8), source: 'atom', message: 'Standalone browser twin active (ISO 4065 / PE100 PN16)' },
+        ],
+      };
+
+      function log(source, message) {
+        st.activity_log.unshift({ time: new Date().toTimeString().slice(0, 8), source, message });
+        if (st.activity_log.length > 24) st.activity_log.pop();
+      }
+
+      function tick() {
+        const baseWall = st.spec.target_wall_mm * (1.18 / Math.max(0.4, st.live.haul_off_speed_m_per_min)) * (st.spec.outer_diameter_mm === 160 ? 0.686 : 1);
+        const noise = (Math.sin(Date.now() / 1300) * 0.04) + (Math.cos(Date.now() / 2100) * 0.02);
+        st.live.measured_wall_mm = Number((baseWall + st.wall_drift_mm + noise).toFixed(3));
+        st.live.measured_ovality_mm = Number((0.58 + Math.abs(Math.sin(Date.now() / 1900)) * 0.09 + (st.live.surface_defect_detected ? 0.45 : 0)).toFixed(2));
+        st.live.motor_load_pct = Number((67.5 + Math.sin(Date.now() / 1700) * 1.6).toFixed(1));
+
+        const alerts = [];
+        const belowMin = st.live.measured_wall_mm < st.spec.nominal_wall_mm + 0.05;
+        const overTarget = st.live.measured_wall_mm > st.spec.target_wall_mm + 0.35;
+        if (belowMin) {
+          alerts.push({ severity: 'critical', code: 'WALL_BELOW_MIN', message: `Wall ${st.live.measured_wall_mm.toFixed(2)} mm near ISO min ${st.spec.nominal_wall_mm.toFixed(2)} mm`, recommendation: 'Reduce haul-off speed immediately.' });
+        } else if (overTarget) {
+          alerts.push({ severity: 'warning', code: 'RESIN_WASTE_DRIFT', message: `Wall ${st.live.measured_wall_mm.toFixed(2)} mm exceeds target ${st.spec.target_wall_mm.toFixed(2)} mm`, recommendation: 'Increase haul-off speed to recover resin margin.' });
+        }
+        if (st.live.surface_defect_detected) {
+          alerts.push({ severity: 'critical', code: 'SURFACE_BUBBLE', message: '3D-AD surface anomaly detected at ultrasonic gauge', recommendation: 'Robot diverting defective segment to scrap bin.' });
+        }
+
+        const diverting = st.live.surface_defect_detected || belowMin || st.reject_ticks > 0;
+        st.live.robot_action = diverting ? 'diverting_to_scrap_bin' : 'placing_to_good_pallet';
+        if (st.reject_ticks > 0) st.reject_ticks -= 1;
+
+        if (diverting) {
+          st.counters.scrap_segments += 1;
+        } else {
+          st.counters.good_segments += 1;
+          st.counters.resin_saved_kg = Number((st.counters.resin_saved_kg + 0.08).toFixed(2));
+          st.counters.resin_saved_usd = Number((st.counters.resin_saved_kg * 1.66).toFixed(2));
+        }
+
+        return {
+          order_id: st.order_id,
+          mode: st.mode,
+          spec: st.spec,
+          live: st.live,
+          counters: st.counters,
+          alerts,
+          activity_log: st.activity_log,
+          passport: st.passport,
+        };
+      }
+
+      function handleCommand(body) {
+        if (body.action === 'set_haul_off_speed') {
+          st.live.haul_off_speed_m_per_min = Number(body.value) || 1.18;
+          log('operator', `Haul-off speed set to ${st.live.haul_off_speed_m_per_min.toFixed(2)} m/min`);
+        } else if (body.action === 'inject_fault') {
+          if (body.wall_drift_mm) {
+            st.wall_drift_mm = Number(body.wall_drift_mm);
+            log('sim', `Injected +${st.wall_drift_mm.toFixed(2)} mm wall thickness drift`);
+          }
+          if (body.defect) {
+            st.live.surface_defect_detected = true;
+            log('sim', `Injected 3D surface defect (${body.defect})`);
+          }
+        } else if (body.action === 'reject_part') {
+          st.reject_ticks = 3;
+          log('operator', 'Manual scrap diversion triggered');
+        } else if (body.action === 'clear_fault') {
+          st.wall_drift_mm = 0;
+          st.live.surface_defect_detected = false;
+          st.reject_ticks = 0;
+          log('operator', 'All simulated faults cleared');
+        } else if (body.action === 'set_mode' && body.mode) {
+          st.mode = body.mode;
+          log('operator', `Safety mode switched to ${body.mode}`);
+        }
+      }
+
+      function handleRecipe(recipe) {
+        st.order_id = recipe.order_id;
+        st.spec = {
+          outer_diameter_mm: recipe.outer_diameter_mm,
+          nominal_wall_mm: recipe.nominal_wall_mm,
+          target_wall_mm: recipe.target_wall_mm,
+        };
+        st.live.screw_rpm = recipe.screw_rpm;
+        st.live.haul_off_speed_m_per_min = recipe.haul_off_speed_m_per_min;
+        st.wall_drift_mm = 0;
+        st.live.surface_defect_detected = false;
+        log('atom', `Changeover applied: ${recipe.order_id} (OD ${recipe.outer_diameter_mm} mm)`);
+      }
+
+      function handlePipeline(path) {
+        const s = st.passport.stages;
+        if (path === '/passport/reset') {
+          st.passport = freshPassport();
+          log('operator', 'Material Passport reset to Stage 3 (Design Check)');
+        } else if (path === '/pipeline/gate1-approve') {
+          s.design_check.status = 'approved';
+          log('atom', 'Gate 1 approved: ISO 4065 / PE100 SDR11 geometry verified');
+        } else if (path === '/pipeline/plan') {
+          s.process_planner = {
+            status: 'done',
+            data: {
+              recipe: {
+                version: 'v0',
+                haul_off_speed_m_per_min: 1.18,
+                throughput_kg_per_hr: 300,
+                saw_length_m: 6,
+                marking_text: 'ATOMLINE PE100 SDR11 110x10.0 PN16 ISO 4427',
+              },
+            },
+          };
+          log('atom', 'Process Planner generated mass-balance Recipe v0 (300 kg/hr)');
+        } else if (path === '/pipeline/trial') {
+          s.trial = {
+            status: 'done',
+            rounds: [{ version: 'v0' }, { version: 'v1' }],
+            data: {
+              final_recipe: { version: 'v1', haul_off_speed_m_per_min: 1.21 },
+              lab_tests: { hydrostatic_pressure_test: { passed: true } },
+            },
+          };
+          st.live.haul_off_speed_m_per_min = 1.21;
+          log('atom', 'Trial Runner tuned v0 → v1 (1.21 m/min); simulated hydrostatic test PASS');
+        } else if (path === '/pipeline/gate2-approve') {
+          s.trial.status = 'approved';
+          s.production.status = 'done';
+          log('atom', 'Gate 2 locked Golden Recipe v1 for live production');
+        } else if (path === '/pipeline/learn') {
+          s.learning = {
+            status: 'done',
+            data: { latest_lesson: { lesson: 'PE100 110 mm PN16 stabilizes at 1.21 m/min with 2.8% resin margin saved.' } },
+          };
+          log('atom', 'Learning lesson archived to Material Passport knowledge base');
+        }
+        return { ok: true };
+      }
+
+      function pointCloud() {
+        const pts = [];
+        const rBase = 0.19 * Math.max(0.75, Math.min(1.5, st.spec.outer_diameter_mm / 110));
+        const hasDefect = st.live.surface_defect_detected;
+        const drift = Math.abs(st.wall_drift_mm);
+        for (let ring = 0; ring < 14; ring++) {
+          const x = -0.36 + (ring / 13) * 0.72;
+          for (let i = 0; i < 36; i++) {
+            const theta = (i / 36) * Math.PI * 2;
+            let dev = drift * 0.6 + Math.abs(Math.sin(theta * 3 + ring * 0.7)) * 0.08;
+            if (hasDefect && ring >= 5 && ring <= 8 && i >= 6 && i <= 11) {
+              dev = 1.35;
+            }
+            const r = rBase + dev * 0.04;
+            pts.push({
+              x,
+              y: 1.35 + Math.sin(theta) * r,
+              z: Math.cos(theta) * r,
+              dev_mm: dev,
+            });
+          }
+        }
+        const anomaly_score = hasDefect ? 0.91 : drift > 0.35 ? 0.48 : 0.04;
+        return { points: pts, anomaly_score };
+      }
+
+      return { tick, handleCommand, handleRecipe, handlePipeline, pointCloud };
+    })();
+
+    function computeNextAction(passport) {
+      if (!passport || !passport.stages) return { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
+      const s = passport.stages;
+      if (s.design_check.status !== 'approved') return { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
+      if (s.process_planner.status !== 'done') return { path: '/pipeline/plan', body: { throughput_kg_per_hr: 300, saw_length_m: 6 }, label: 'Run Process Planner (v0)' };
+      if (s.trial.status === 'pending') return { path: '/pipeline/trial', body: { simulate_v0_tweak: true }, label: 'Run Trial (v0 to v1)' };
+      if (s.trial.status !== 'approved') return { path: '/pipeline/gate2-approve', body: {}, label: 'Gate 2: Lock Golden Recipe' };
+      if (s.learning.status !== 'done') return { path: '/pipeline/learn', body: {}, label: 'Save Learning lesson' };
+      return { path: '/passport/reset', body: {}, label: 'Start next order' };
+    }
+
+    async function runNextStage() {
+      await postPipeline(nextAction.path, nextAction.body);
+    }
+
+    async function sendCmd(body) {
+      if (useLocalSim) {
+        localSim.handleCommand(body);
+        await refreshTelemetry();
+        return;
+      }
+      try {
+        await fetch('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        await refreshTelemetry();
+      } catch (err) { console.error(err); }
+    }
+
+    async function postPipeline(path, body) {
+      if (useLocalSim) {
+        localSim.handlePipeline(path, body);
+        await refreshTelemetry();
+        return;
+      }
+      try {
+        const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (data.error) {
+          document.getElementById('passportSummary').innerHTML = `<div style="color:var(--warn)">${data.error}</div>`;
+        }
+        await refreshTelemetry();
+      } catch (err) { console.error(err); }
+    }
+
+    async function changeover(od) {
+      const recipe = od === 160
+        ? { order_id: 'ORD-160-PN16', outer_diameter_mm: 160, nominal_wall_mm: 14.55, target_wall_mm: 14.94, screw_rpm: 75.5, haul_off_speed_m_per_min: 0.81 }
+        : { order_id: 'ORD-110-PN16', outer_diameter_mm: 110, nominal_wall_mm: 10.0, target_wall_mm: 10.28, screw_rpm: 51.9, haul_off_speed_m_per_min: 1.18 };
+      if (useLocalSim) {
+        localSim.handleRecipe(recipe);
+        await refreshTelemetry();
+        return;
+      }
+      try {
+        await fetch('/recipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(recipe) });
+        await refreshTelemetry();
+      } catch (err) { console.error(err); }
+    }
+
+    async function refreshTelemetry() {
+      try {
+        let d;
+        if (useLocalSim) {
+          d = localSim.tick();
+        } else {
+          const res = await fetch('/telemetry');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          d = await res.json();
+        }
+        document.getElementById('connDot').classList.remove('offline');
+        document.getElementById('connLabel').textContent = useLocalSim ? 'Live Demo (Browser)' : 'Connected';
+        document.getElementById('order').textContent = d.order_id;
+        document.getElementById('mode').textContent = d.mode;
+        document.getElementById('robot').textContent = d.live.robot_action;
+
+        const wall = Number(d.live.measured_wall_mm);
+        const minWall = Number(d.spec.nominal_wall_mm);
+        const targetWall = Number(d.spec.target_wall_mm);
+        const od = Number(d.spec.outer_diameter_mm);
+        const speed = Number(d.live.haul_off_speed_m_per_min);
+
+        Object.assign(window.__ATOMLINE_STATE__, {
+          outer_diameter_mm: od,
+          nominal_wall_mm: minWall,
+          target_wall_mm: targetWall,
+          measured_wall_mm: wall,
+          haul_off_speed_m_per_min: speed,
+          surface_defect_detected: Boolean(d.live.surface_defect_detected),
+          robot_action: d.live.robot_action,
+          mode: d.mode,
+          passport: d.passport || null,
+        });
+
+        const wallEl = document.getElementById('wallVal');
+        wallEl.textContent = wall.toFixed(2) + ' mm';
+        wallEl.className = 'figure-val' + (wall < minWall + 0.05 ? ' crit' : wall > targetWall + 0.35 ? ' warn' : '');
+
+        document.getElementById('targetWall').textContent = targetWall.toFixed(2);
+        document.getElementById('minWall').textContent = minWall.toFixed(2);
+        document.getElementById('speedVal').textContent = speed.toFixed(2) + ' m/min';
+        document.getElementById('rpm').textContent = Number(d.live.screw_rpm).toFixed(1);
+        document.getElementById('load').textContent = Number(d.live.motor_load_pct).toFixed(1);
+        document.getElementById('good').textContent = String(d.counters.good_segments);
+        document.getElementById('scrap').textContent = String(d.counters.scrap_segments);
+        document.getElementById('ovality').textContent = Number(d.live.measured_ovality_mm).toFixed(2);
+        document.getElementById('resinVal').textContent = Number(d.counters.resin_saved_kg).toFixed(2) + ' kg';
+        document.getElementById('resinUsd').textContent = Number(d.counters.resin_saved_usd).toFixed(2);
+
+        document.getElementById('hudOd').textContent = od.toFixed(0) + ' mm';
+        document.getElementById('hudWall').textContent = wall.toFixed(2) + ' mm';
+        document.getElementById('hudBelt').textContent = speed.toFixed(2) + ' m/min';
+
+        const low = minWall - 0.5;
+        const high = minWall + 1.5;
+        const pct = Math.max(2, Math.min(98, ((wall - low) / (high - low)) * 100));
+        const marker = document.getElementById('tolMarker');
+        marker.style.left = pct + '%';
+        marker.style.backgroundColor = wall < minWall + 0.05 ? 'var(--crit)' : wall > targetWall + 0.35 ? 'var(--warn)' : 'var(--ok)';
+        document.getElementById('scaleMin').textContent = low.toFixed(2) + ' mm';
+        document.getElementById('scaleIso').textContent = 'ISO min ' + minWall.toFixed(2);
+        document.getElementById('scaleTarget').textContent = 'Target ' + targetWall.toFixed(2);
+        document.getElementById('scaleMax').textContent = high.toFixed(2) + ' mm';
+        document.getElementById('tolStatus').textContent =
+          wall < minWall + 0.05 ? 'Below ISO minimum' : wall > targetWall + 0.35 ? 'Over target (resin waste)' : 'Within target band';
+
+        document.getElementById('modeShadow').classList.toggle('active', d.mode === 'shadow');
+        document.getElementById('modeAdvisory').classList.toggle('active', d.mode === 'advisory');
+        document.getElementById('modeClosed').classList.toggle('active', d.mode === 'closed_loop');
+
+        const alertsEl = document.getElementById('alerts');
+        if (!d.alerts.length) {
+          alertsEl.innerHTML = '<div class="empty">All parameters within ISO tolerance</div>';
+        } else {
+          alertsEl.innerHTML = d.alerts.map((a) => `
+            <div class="alert-box ${a.severity === 'critical' ? 'critical' : ''}">
+              <div class="alert-title"><span class="alert-code">${a.code}</span>${a.message}</div>
+              <div class="alert-rec">${a.recommendation}</div>
+            </div>
+          `).join('');
+        }
+
+        const actEl = document.getElementById('activity');
+        const log = d.activity_log || [];
+        if (!log.length) {
+          actEl.innerHTML = '<div class="empty">Waiting for Atom or operator actions</div>';
+        } else {
+          actEl.innerHTML = log.map((e) => `
+            <div class="log-row">
+              <span class="log-time">${e.time}</span>
+              <span class="log-src ${e.source === 'atom' ? 'atom' : ''}">${e.source.toUpperCase()}</span>
+              <span class="log-msg">${e.message}</span>
+            </div>
+          `).join('');
+        }
+
+        if (d.passport && d.passport.stages) {
+          const stg = d.passport.stages;
+          document.getElementById('passportId').textContent = d.passport.passport_id || 'MP';
+          nextAction = computeNextAction(d.passport);
+          document.getElementById('nextStageBtn').textContent = nextAction.label;
+
+          const stages = [
+            ['research', '1. Research'],
+            ['cad', '2. CAD'],
+            ['design_check', '3. Design Check'],
+            ['process_planner', '4. Planner'],
+            ['trial', '5. Trial'],
+            ['production', '6. Production'],
+            ['learning', '7. Learning'],
+          ];
+          document.getElementById('pipelineBar').innerHTML = stages.map(([k, label], idx) => {
+            const st = (stg[k] && stg[k].status) || 'pending';
+            const sep = idx < stages.length - 1 ? '<span class="step-sep" aria-hidden="true">/</span>' : '';
+            return `<span class="step ${st}" title="${label}: ${st}"><span class="step-dot" aria-hidden="true"></span><span>${label}</span></span>${sep}`;
+          }).join('');
+
+          const lines = [];
+          const pp = stg.process_planner && stg.process_planner.data;
+          if (pp && pp.recipe) {
+            lines.push(`<div>Recipe <strong>${pp.recipe.version}</strong> · ${pp.recipe.haul_off_speed_m_per_min} m/min (${pp.recipe.throughput_kg_per_hr} kg/hr) · saw ${pp.recipe.saw_length_m} m</div>`);
+            lines.push(`<div class="marking-chip">${pp.recipe.marking_text}</div>`);
+          }
+          const tr = stg.trial && stg.trial.data;
+          if (tr) {
+            const rounds = stg.trial.rounds || [];
+            const labOk = tr.lab_tests && tr.lab_tests.hydrostatic_pressure_test && tr.lab_tests.hydrostatic_pressure_test.passed;
+            lines.push(`<div>Trial (${rounds.length} rounds → <strong>${tr.final_recipe.version}</strong> @ ${tr.final_recipe.haul_off_speed_m_per_min} m/min) · simulated hydrostatic test <strong>${labOk ? 'PASS' : 'FAIL'}</strong></div>`);
+          }
+          const lr = stg.learning && stg.learning.data && stg.learning.data.latest_lesson;
+          if (lr) {
+            lines.push(`<div><strong>Lesson saved:</strong> ${lr.lesson}</div>`);
+          }
+          if (!lines.length) {
+            lines.push('<div>Research and CAD use teammate placeholders. Approve Gate 1 to run Process Planner.</div>');
+          }
+          document.getElementById('passportSummary').innerHTML = lines.join('');
+        }
+      } catch {
+        if (!useLocalSim) {
+          useLocalSim = true;
+          window.__ATOMLINE_LOCAL_SIM__ = localSim;
+          await refreshTelemetry();
+          return;
+        }
+        document.getElementById('connDot').classList.add('offline');
+        document.getElementById('connLabel').textContent = 'Disconnected';
+      }
+    }
+
+    refreshTelemetry();
+    setInterval(refreshTelemetry, 1000);
+  </script>
+
+  <script type="module">
+    const canvas = document.getElementById('factoryCanvas');
+    const fallback = document.getElementById('viewportFallback');
+    const motionBtn = document.getElementById('motionToggle');
+    const pcBtn = document.getElementById('pcToggle');
+    let showPointCloud = true;
+
+    function syncMotionButton() {
+      const paused = window.__ATOMLINE_STATE__.paused;
+      motionBtn.textContent = paused ? 'Resume 3D' : 'Pause 3D';
+      motionBtn.setAttribute('aria-pressed', String(paused));
+    }
+    syncMotionButton();
+    motionBtn.addEventListener('click', () => {
+      window.__ATOMLINE_STATE__.paused = !window.__ATOMLINE_STATE__.paused;
+      syncMotionButton();
+    });
+    pcBtn.addEventListener('click', () => {
+      showPointCloud = !showPointCloud;
+      pcBtn.textContent = showPointCloud ? '3D point cloud: On' : '3D point cloud: Off';
+      pcBtn.setAttribute('aria-pressed', String(showPointCloud));
+    });
+
+    try {
+      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      // Bright architectural studio scene
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xebeae4);
+      scene.fog = new THREE.Fog(0xebeae4, 22, 42);
+
+      const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 80);
+      const presets = {
+        overview: { pos: new THREE.Vector3(0.6, 5.2, 10.8), target: new THREE.Vector3(0.4, 1.1, 0) },
+        extruder: { pos: new THREE.Vector3(-6.2, 3.0, 5.2), target: new THREE.Vector3(-4.8, 1.3, 0) },
+        gauge:    { pos: new THREE.Vector3(0.2, 2.4, 4.3),  target: new THREE.Vector3(0.0, 1.25, 0) },
+        robot:    { pos: new THREE.Vector3(6.2, 3.5, 5.5),  target: new THREE.Vector3(4.5, 1.1, 0.2) },
+      };
+      let camTargetPos = presets.overview.pos.clone();
+      let camLookAt = presets.overview.target.clone();
+      let currentLookAt = presets.overview.target.clone();
+      camera.position.copy(camTargetPos);
+      camera.lookAt(currentLookAt);
+
+      let dragging = false, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = (e.clientX - lastX) * 0.008;
+        const dy = (e.clientY - lastY) * 0.008;
+        lastX = e.clientX; lastY = e.clientY;
+        const offset = camTargetPos.clone().sub(camLookAt);
+        const sph = new THREE.Spherical().setFromVector3(offset);
+        sph.theta -= dx;
+        sph.phi = Math.max(0.35, Math.min(1.42, sph.phi - dy));
+        offset.setFromSpherical(sph);
+        camTargetPos.copy(camLookAt).add(offset);
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const offset = camTargetPos.clone().sub(camLookAt);
+        const len = Math.max(4.0, Math.min(16.0, offset.length() * (1 + e.deltaY * 0.001)));
+        offset.setLength(len);
+        camTargetPos.copy(camLookAt).add(offset);
+      }, { passive: false });
+
+      document.querySelectorAll('[data-cam]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const p = presets[btn.dataset.cam];
+          camTargetPos = p.pos.clone();
+          camLookAt = p.target.clone();
+        });
+      });
+
+      // Daylight studio 3-point lighting
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d7cf, 1.15));
+      const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.65);
+      keyLight.position.set(7, 13, 8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.near = 2;
+      keyLight.shadow.camera.far = 30;
+      keyLight.shadow.camera.left = -10;
+      keyLight.shadow.camera.right = 10;
+      keyLight.shadow.camera.top = 8;
+      keyLight.shadow.camera.bottom = -8;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xe0ecff, 0.55);
+      fillLight.position.set(-8, 6, -5);
+      scene.add(fillLight);
+
+      // Matte architectural floor + subtle blueprint grid
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(40, 26),
+        new THREE.MeshStandardMaterial({ color: 0xe6e5de, roughness: 0.92, metalness: 0.0 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const grid = new THREE.GridHelper(28, 28, 0xc9c8bf, 0xd9d8d0);
+      grid.position.y = 0.004;
+      scene.add(grid);
+
+      // Machined light-industrial materials (Braun / Siemens studio palette)
+      const chassisMat = new THREE.MeshStandardMaterial({ color: 0xd2d5dc, roughness: 0.45, metalness: 0.25 });
+      const aluminumMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b2, roughness: 0.35, metalness: 0.65 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.55, metalness: 0.3 });
+      const copperBandMat = new THREE.MeshStandardMaterial({ color: 0xc26a1b, roughness: 0.35, metalness: 0.55 });
+      const robotOrangeMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.38, metalness: 0.2 });
+      const beltMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.85, metalness: 0.05 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.05 });
+
+      // 1. Extruder + Hopper + Die Head
+      const extruderGroup = new THREE.Group();
+      const extBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.4), chassisMat);
+      extBase.position.set(-5.3, 0.55, 0);
+      extBase.castShadow = true; extBase.receiveShadow = true;
+      extruderGroup.add(extBase);
+
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 2.2, 24), aluminumMat);
+      barrel.rotation.z = Math.PI / 2;
+      barrel.position.set(-4.8, 1.35, 0);
+      barrel.castShadow = true;
+      extruderGroup.add(barrel);
+
+      for (let i = 0; i < 3; i++) {
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 24), copperBandMat);
+        band.rotation.z = Math.PI / 2;
+        band.position.set(-5.4 + i * 0.55, 1.35, 0);
+        extruderGroup.add(band);
+      }
+
+      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.18, 0.9, 20), aluminumMat);
+      hopper.position.set(-5.8, 2.05, 0);
+      hopper.castShadow = true;
+      extruderGroup.add(hopper);
+
+      const dieHead = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.55, 24), darkTrimMat);
+      dieHead.rotation.z = Math.PI / 2;
+      dieHead.position.set(-3.55, 1.35, 0);
+      extruderGroup.add(dieHead);
+      scene.add(extruderGroup);
+
+      // 2. Vacuum Sizing & Cooling Tank
+      const tankFrame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 1.1), chassisMat);
+      tankFrame.position.set(-2.05, 0.5, 0);
+      tankFrame.castShadow = true; tankFrame.receiveShadow = true;
+      scene.add(tankFrame);
+
+      const tankGlass = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.75, 0.95), glassMat);
+      tankGlass.position.set(-2.05, 1.35, 0);
+      scene.add(tankGlass);
+
+      // 3. Ultrasonic Wall-Thickness Gauge Ring
+      const gaugeStand = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 1.0), chassisMat);
+      gaugeStand.position.set(0.0, 0.5, 0);
+      gaugeStand.castShadow = true;
+      scene.add(gaugeStand);
+
+      const gaugeRingMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.32, metalness: 0.35 });
+      const gaugeRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.075, 16, 36), gaugeRingMat);
+      gaugeRing.rotation.y = Math.PI / 2;
+      gaugeRing.position.set(0.0, 1.35, 0);
+      gaugeRing.castShadow = true;
+      scene.add(gaugeRing);
+
+      // 3b. Live 3D-ADAM / IEC3D-AD Point-Cloud Scanner Overlay around Gauge Ring
+      const pcGeom = new THREE.BufferGeometry();
+      const pcMat = new THREE.PointsMaterial({ size: 0.045, vertexColors: true, sizeAttenuation: true });
+      const pointCloudMesh = new THREE.Points(pcGeom, pcMat);
+      scene.add(pointCloudMesh);
+
+      async function refreshPointCloud() {
+        pointCloudMesh.visible = showPointCloud;
+        if (!showPointCloud) return;
+        try {
+          let pc;
+          if (window.__ATOMLINE_LOCAL_SIM__) {
+            pc = window.__ATOMLINE_LOCAL_SIM__.pointCloud();
+          } else {
+            const res = await fetch('/pointcloud');
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            pc = await res.json();
+          }
+          const pts = pc.points || [];
+          const pos = new Float32Array(pts.length * 3);
+          const col = new Float32Array(pts.length * 3);
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            pos[i * 3] = p.x;
+            pos[i * 3 + 1] = p.y;
+            pos[i * 3 + 2] = p.z;
+            // Color by 3D deviation (teal = in-spec, amber = drift, crimson = localized 3D defect)
+            if (p.dev_mm >= 1.1) {
+              col[i * 3] = 0.86; col[i * 3 + 1] = 0.15; col[i * 3 + 2] = 0.15;
+            } else if (p.dev_mm >= 0.45) {
+              col[i * 3] = 0.85; col[i * 3 + 1] = 0.47; col[i * 3 + 2] = 0.02;
+            } else {
+              col[i * 3] = 0.06; col[i * 3 + 1] = 0.46; col[i * 3 + 2] = 0.43;
+            }
+          }
+          pcGeom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          pcGeom.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          pcGeom.computeBoundingSphere();
+          const scoreEl = document.getElementById('hudScore');
+          if (scoreEl) scoreEl.textContent = Number(pc.anomaly_score || 0).toFixed(2);
+        } catch (_err) {
+          // Point-cloud polling retries on next interval.
+        }
+      }
+      refreshPointCloud();
+      setInterval(refreshPointCloud, 1500);
+
+      // 4. Haul-Off Caterpillar Conveyor + Rollers
+      const conveyorBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 1.05), chassisMat);
+      conveyorBase.position.set(2.55, 0.425, 0);
+      conveyorBase.castShadow = true; conveyorBase.receiveShadow = true;
+      scene.add(conveyorBase);
+
+      const beltTop = new THREE.Mesh(new THREE.BoxGeometry(3.75, 0.1, 0.9), beltMat);
+      beltTop.position.set(2.55, 0.9, 0);
+      scene.add(beltTop);
+
+      const rollers = [];
+      for (let i = 0; i < 6; i++) {
+        const x = 1.0 + i * 0.62;
+        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.96, 16), aluminumMat);
+        r.rotation.x = Math.PI / 2;
+        r.position.set(x, 1.0, 0);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.98, 0.24), darkTrimMat);
+        r.add(stripe);
+        scene.add(r);
+        rollers.push(r);
+      }
+
+      // 5. Charcoal HDPE Pipe with Cobalt Water-Line Stripe
+      const hdpeMat = new THREE.MeshStandardMaterial({ color: 0x1f242c, roughness: 0.36, metalness: 0.12 });
+      const pipeStripeMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3, metalness: 0.05 });
+      const defectMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
+      const driftMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35 });
+
+      function createPipeSegment(length = 1.25) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, length, 24), hdpeMat.clone());
+        body.rotation.z = Math.PI / 2;
+        body.castShadow = true;
+        g.add(body);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(length, 0.04, 0.03), pipeStripeMat);
+        stripe.position.set(0, 0.175, 0);
+        g.add(stripe);
+        g.userData = { body, defective: false, diverted: false, divertT: 0 };
+        return g;
+      }
+
+      const continuousPipe = createPipeSegment(4.6);
+      continuousPipe.position.set(-1.3, 1.35, 0);
+      scene.add(continuousPipe);
+
+      const segments = [];
+      for (let i = 0; i < 4; i++) {
+        const seg = createPipeSegment(1.1);
+        seg.position.set(1.1 + i * 1.35, 1.28, 0);
+        scene.add(seg);
+        segments.push(seg);
+      }
+
+      // 6. Good Pallet & Scrap Bin
+      const goodPallet = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 1.3), new THREE.MeshStandardMaterial({ color: 0x94b8a8, roughness: 0.75 }));
+      goodPallet.position.set(5.8, 0.09, 0.0);
+      goodPallet.receiveShadow = true;
+      scene.add(goodPallet);
+
+      const scrapBin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 1.2), new THREE.MeshStandardMaterial({ color: 0xd69e9e, roughness: 0.65 }));
+      scrapBin.position.set(4.5, 0.325, -2.0);
+      scrapBin.castShadow = true;
+      scene.add(scrapBin);
+
+      // 7. Articulated 6-DOF IPR Sorting Robot Arm
+      const robotPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.9, 20), darkTrimMat);
+      robotPedestal.position.set(4.6, 0.45, 1.45);
+      robotPedestal.castShadow = true;
+      scene.add(robotPedestal);
+
+      const robotBase = new THREE.Group();
+      robotBase.position.set(4.6, 0.9, 1.45);
+      scene.add(robotBase);
+
+      const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.36, 20), robotOrangeMat);
+      turret.position.y = 0.18;
+      robotBase.add(turret);
+
+      const upperArm = new THREE.Group();
+      upperArm.position.y = 0.34;
+      robotBase.add(upperArm);
+
+      const upperMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.35, 0.18), chassisMat);
+      upperMesh.position.y = 0.67;
+      upperMesh.castShadow = true;
+      upperArm.add(upperMesh);
+
+      const foreArm = new THREE.Group();
+      foreArm.position.y = 1.3;
+      upperArm.add(foreArm);
+
+      const foreMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), robotOrangeMat);
+      foreMesh.position.y = 0.58;
+      foreMesh.castShadow = true;
+      foreArm.add(foreMesh);
+
+      const gripper = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.24), darkTrimMat);
+      gripper.position.y = 1.2;
+      foreArm.add(gripper);
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        renderer.setSize(rect.width, rect.height, false);
+        camera.aspect = rect.width / rect.height;
+        camera.updateProjectionMatrix();
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let lastTime = performance.now();
+      let robotSwing = 0;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const st = window.__ATOMLINE_STATE__;
+        camera.position.lerp(camTargetPos, 0.08);
+        currentLookAt.lerp(camLookAt, 0.08);
+        camera.lookAt(currentLookAt);
+
+        const odScale = Math.max(0.75, Math.min(1.5, st.outer_diameter_mm / 110));
+        continuousPipe.scale.set(1, odScale, odScale);
+
+        const belowMin = st.measured_wall_mm < st.nominal_wall_mm + 0.05;
+        const overTarget = st.measured_wall_mm > st.target_wall_mm + 0.35;
+        if (belowMin || st.surface_defect_detected) {
+          gaugeRingMat.color.setHex(0xdc2626);
+        } else if (overTarget) {
+          gaugeRingMat.color.setHex(0xd97706);
+        } else {
+          gaugeRingMat.color.setHex(0x0f766e);
+        }
+
+        if (!st.paused) {
+          const beltSpeed = st.haul_off_speed_m_per_min * 0.9;
+          for (const r of rollers) r.rotation.z -= beltSpeed * dt * 3.5;
+
+          for (const seg of segments) {
+            seg.scale.set(1, odScale, odScale);
+            if (seg.userData.diverted) {
+              seg.userData.divertT += dt * 1.4;
+              const t = Math.min(1, seg.userData.divertT);
+              seg.position.x = 4.5;
+              seg.position.z = -2.0 * t;
+              seg.position.y = 1.28 + Math.sin(t * Math.PI) * 0.8 - 0.65 * t;
+              if (t >= 1) {
+                seg.userData.diverted = false;
+                seg.userData.divertT = 0;
+                seg.position.set(0.85, 1.28, 0);
+              }
+            } else {
+              seg.position.x += beltSpeed * dt;
+              if (st.surface_defect_detected && seg.position.x > 0.8 && seg.position.x < 4.6) {
+                seg.userData.body.material = defectMat;
+                seg.userData.defective = true;
+              } else if (overTarget) {
+                seg.userData.body.material = driftMat;
+                seg.userData.defective = false;
+              } else {
+                seg.userData.body.material = hdpeMat;
+                seg.userData.defective = false;
+              }
+
+              if (seg.position.x >= 4.5) {
+                if (st.robot_action === 'diverting_to_scrap_bin' || seg.userData.defective) {
+                  seg.userData.diverted = true;
+                  seg.userData.divertT = 0;
+                } else if (seg.position.x >= 5.7) {
+                  seg.position.set(0.85, 1.28, 0);
+                }
+              }
+            }
+          }
+
+          const isDiverting = st.robot_action === 'diverting_to_scrap_bin' || st.surface_defect_detected;
+          const targetSwing = isDiverting ? -0.95 : 0.25;
+          robotSwing += (targetSwing - robotSwing) * 0.1;
+          robotBase.rotation.y = robotSwing;
+          upperArm.rotation.x = isDiverting ? -0.45 : -0.25;
+          foreArm.rotation.x = isDiverting ? -0.95 : -1.15;
+        }
+
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate);
+    } catch (err) {
+      console.error('3D viewport failed to initialize:', err);
+      fallback.style.display = 'grid';
+    }
+  </script>
+</body>
+</html>
