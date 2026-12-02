@@ -138,19 +138,19 @@ export const site = {
       {
         title: "Order to drawing",
         text: "You describe the part. The agent drafts it in CadCraft, live in the sidebar: outline, bore and holes on the right layers, saved as a DXF.",
-        image: "/product/1-cadcraft-2d-drawing.jpg",
+        image: "/product/1-cadcraft-2d-drawing.png",
         alt: "Atom chat beside CadCraft, showing a 120 by 80 mm mounting plate with a centre bore and four corner holes",
       },
       {
         title: "Drawing to 3D part",
         text: "The same agent brings the drawing into SolidCraft and builds the solid part, with every step on an editable timeline.",
-        image: "/product/2-solidcraft-3d-part.jpg",
+        image: "/product/2-solidcraft-3d-part.png",
         alt: "SolidCraft showing the extruded 3D mounting plate with its bore and holes, the model browser and the history timeline",
       },
       {
         title: "Recipe to production",
         text: "AtomLine takes the approved recipe to the line and watches it: wall thickness, haul-off speed, scrap and resin saved, in one dashboard.",
-        image: "/product/3-atomline-3d-factory.jpg",
+        image: "/product/3-atomline-3d-factory.png",
         alt: "Atom chat beside the AtomLine 3D factory dashboard showing the extrusion line, wall thickness, haul-off speed, good and scrap counts and resin saved",
       },
     ],

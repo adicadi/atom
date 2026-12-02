@@ -142,8 +142,8 @@ export default function Home() {
                     <Image
                       src={s.image}
                       alt={s.alt}
-                      width={2000}
-                      height={1125}
+                      width={3200}
+                      height={1800}
                       sizes="(min-width: 768px) 66vw, 100vw"
                       className="h-auto w-full rounded-[10px] border border-line shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)]"
                     />
