@@ -3,31 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AtomLine — HDPE Pipe Factory Digital Twin</title>
+  <title>AtomLine — HDPE Pipe Factory</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b0d10;
-      --surface: #12151a;
-      --surface-raised: #181c23;
-      --surface-hover: #1f252f;
-      --border: rgba(240, 242, 245, 0.08);
-      --border-strong: rgba(240, 242, 245, 0.16);
-      --text-primary: #f0f2f5;
-      --text-secondary: #9aa3b2;
-      --text-muted: #6e7787;
-      --accent: #f59e0b;
-      --accent-ink: #0b0d10;
-      --ok: #34d399;
-      --ok-bg: rgba(52, 211, 153, 0.12);
-      --warn: #fbbf24;
-      --warn-bg: rgba(251, 191, 36, 0.12);
-      --crit: #f87171;
-      --crit-bg: rgba(248, 113, 113, 0.14);
-      --atom: #60a5fa;
+      color-scheme: light;
+      --bg: #f4f4f1;
+      --surface: #ffffff;
+      --surface-subtle: #efefe9;
+      --surface-hover: #e7e6df;
+      --border: rgba(17, 20, 24, 0.09);
+      --border-strong: rgba(17, 20, 24, 0.18);
+      --text-primary: #14171c;
+      --text-secondary: #4e5663;
+      --text-muted: #767f8e;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: rgba(29, 78, 216, 0.08);
+      --ok: #0f766e;
+      --ok-bg: rgba(15, 118, 110, 0.08);
+      --warn: #b45309;
+      --warn-bg: rgba(180, 83, 9, 0.09);
+      --crit: #b91c1c;
+      --crit-bg: rgba(185, 28, 28, 0.08);
       --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
-      --radius-panel: 14px;
+      --radius-panel: 12px;
       --radius-card: 10px;
       --radius-control: 8px;
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -48,47 +48,44 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .app-shell {
-      max-width: 1520px;
+    .shell {
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 20px 24px 32px;
+      padding: 16px 20px 28px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    /* Top instrument bar */
+    /* Header */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
-      padding-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand-group {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--surface-raised);
-      border: 1px solid var(--border-strong);
+    .brand-icon {
+      width: 24px;
+      height: 24px;
       display: grid;
       place-items: center;
-      color: var(--accent);
+      color: var(--text-primary);
       flex-shrink: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -98,7 +95,7 @@
       color: var(--text-muted);
     }
 
-    .status-strip {
+    .meta-strip {
       display: flex;
       align-items: center;
       gap: 16px;
@@ -107,46 +104,101 @@
       color: var(--text-secondary);
     }
 
-    .status-item {
+    .meta-item {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    .status-item strong {
+    .meta-item strong {
       font-family: var(--font-mono);
       font-weight: 500;
       color: var(--text-primary);
     }
 
-    .live-dot {
-      width: 8px;
-      height: 8px;
+    .dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--ok);
       flex-shrink: 0;
     }
 
-    .live-dot.offline {
+    .dot.offline {
       background: var(--crit);
     }
 
-    /* Main asymmetric control-room grid */
-    .workspace-grid {
+    /* Quiet inline 7-stage stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+
+    .step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(17, 20, 24, 0.18);
+      flex-shrink: 0;
+    }
+
+    .step.done, .step.approved {
+      color: var(--text-primary);
+    }
+
+    .step.done .step-dot, .step.approved .step-dot {
+      background: var(--ok);
+    }
+
+    .step.running {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .step.running .step-dot {
+      background: var(--accent);
+    }
+
+    .step-sep {
+      color: var(--border-strong);
+      font-size: 11px;
+      user-select: none;
+    }
+
+    /* Main grid: collapses cleanly when embedded in Atom's right sidebar */
+    .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
       gap: 16px;
       align-items: start;
     }
 
-    .left-col, .right-col {
+    .col {
       display: flex;
       flex-direction: column;
       gap: 16px;
       min-width: 0;
     }
 
-    .panel {
+    .surface {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-panel);
@@ -154,50 +206,83 @@
       min-width: 0;
     }
 
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .panel-title {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    /* 3D Viewport Stage */
-    .viewport-panel {
-      padding: 12px;
-    }
-
-    .viewport-toolbar {
+    .surface-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 12px;
-      padding: 0 4px;
     }
 
-    .camera-tabs {
+    .surface-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .mono-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    /* 3D Studio Viewport */
+    .stage-card {
+      padding: 12px;
+    }
+
+    .stage-toolbar {
       display: flex;
-      gap: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: var(--radius-control);
+      gap: 2px;
       flex-wrap: wrap;
     }
 
-    .viewport-stage {
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(17, 20, 24, 0.06);
+    }
+
+    .stage-box {
       position: relative;
       width: 100%;
-      height: 440px;
+      height: 390px;
       border-radius: var(--radius-card);
       overflow: hidden;
-      background: #0d1015;
+      background: #eaeae4;
       border: 1px solid var(--border);
     }
 
@@ -212,18 +297,18 @@
       cursor: grabbing;
     }
 
-    .viewport-hud {
+    .stage-hud {
       position: absolute;
       left: 12px;
       bottom: 12px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       pointer-events: none;
     }
 
-    .hud-chip {
-      background: rgba(11, 13, 16, 0.84);
+    .hud-tag {
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border-strong);
       border-radius: 6px;
       padding: 4px 8px;
@@ -233,12 +318,12 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .hud-chip strong {
+    .hud-tag strong {
       color: var(--text-primary);
       font-weight: 500;
     }
 
-    .viewport-fallback {
+    .stage-fallback {
       position: absolute;
       inset: 0;
       display: none;
@@ -249,29 +334,29 @@
       font-size: 13px;
     }
 
-    /* Stat row under 3D stage */
-    .kpi-grid {
+    /* Key figures strip */
+    .figures {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .kpi-card {
+    .figure {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-card);
-      padding: 16px;
+      padding: 14px 16px;
       min-width: 0;
     }
 
-    .kpi-label {
+    .figure-label {
       font-size: 12px;
       color: var(--text-secondary);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .kpi-value {
-      font-size: 24px;
+    .figure-val {
+      font-size: 22px;
       font-weight: 500;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -279,61 +364,49 @@
       color: var(--text-primary);
     }
 
-    .kpi-value.ok {
-      color: var(--ok);
-    }
+    .figure-val.ok { color: var(--ok); }
+    .figure-val.warn { color: var(--warn); }
+    .figure-val.crit { color: var(--crit); }
 
-    .kpi-value.warn {
-      color: var(--warn);
-    }
-
-    .kpi-value.crit {
-      color: var(--crit);
-    }
-
-    .kpi-meta {
-      margin-top: 6px;
+    .figure-sub {
+      margin-top: 4px;
       font-size: 12px;
       color: var(--text-muted);
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Signature ISO Wall Tolerance Meter */
-    .tolerance-bar-wrap {
-      margin-top: 8px;
-    }
-
-    .tolerance-track {
+    /* Precision ISO Tolerance Bar */
+    .tol-track {
       position: relative;
-      height: 10px;
-      border-radius: 5px;
-      background: var(--surface-raised);
+      height: 8px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       overflow: hidden;
     }
 
-    .tolerance-safe-zone {
+    .tol-safe {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 25%;
-      width: 50%;
-      background: rgba(52, 211, 153, 0.22);
+      width: 45%;
+      background: rgba(15, 118, 110, 0.18);
     }
 
-    .tolerance-marker {
+    .tol-needle {
       position: absolute;
       top: -2px;
       bottom: -2px;
       width: 4px;
       border-radius: 2px;
-      background: var(--accent);
+      background: var(--ok);
       transform: translateX(-50%);
       transition: left 200ms var(--ease), background-color 150ms var(--ease);
     }
 
-    .tolerance-scale {
+    .tol-ticks {
       display: flex;
       justify-content: space-between;
       margin-top: 6px;
@@ -344,29 +417,27 @@
     }
 
     /* Alerts */
-    .alerts-list {
+    .alerts-stack {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .alert-item {
-      border-radius: var(--radius-control);
+    .alert-box {
       padding: 12px;
-      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
       background: var(--warn-bg);
+      border: 1px solid rgba(180, 83, 9, 0.22);
       border-left: 3px solid var(--warn);
     }
 
-    .alert-item.critical {
+    .alert-box.critical {
       background: var(--crit-bg);
+      border-color: rgba(185, 28, 28, 0.22);
       border-left-color: var(--crit);
     }
 
-    .alert-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .alert-title {
       font-size: 13px;
       font-weight: 500;
       color: var(--text-primary);
@@ -375,48 +446,29 @@
     .alert-code {
       font-family: var(--font-mono);
       font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(11, 13, 16, 0.45);
-      color: var(--text-primary);
+      color: var(--text-secondary);
+      margin-right: 6px;
     }
 
     .alert-rec {
-      margin-top: 6px;
+      margin-top: 4px;
       font-size: 12px;
       color: var(--text-secondary);
     }
 
-    .empty-state {
-      font-size: 13px;
-      color: var(--text-muted);
-      padding: 8px 0;
-    }
-
-    /* Controls */
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .control-row {
+    /* Buttons: strictly ONE primary CTA at a time */
+    .action-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
-    .control-group-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    button {
+    button.btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--surface-raised);
+      background: var(--surface);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-control);
@@ -425,157 +477,51 @@
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 100ms var(--ease);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 100ms var(--ease);
     }
 
-    button:hover {
-      background: var(--surface-hover);
-      border-color: rgba(240, 242, 245, 0.28);
+    button.btn:hover {
+      background: var(--surface-subtle);
     }
 
-    button:active {
+    button.btn:active {
       transform: scale(0.98);
     }
 
-    button:focus-visible {
+    button.btn:focus-visible,
+    .seg-btn:focus-visible,
+    summary:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    button.btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    button.active {
-      background: var(--surface-hover);
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
-
-    button.primary {
+    button.btn-primary {
       background: var(--text-primary);
-      color: var(--accent-ink);
+      color: #ffffff;
       border-color: var(--text-primary);
     }
 
-    button.primary:hover {
-      background: #dce1e8;
-      border-color: #dce1e8;
+    button.btn-primary:hover {
+      background: #272c35;
+      border-color: #272c35;
     }
 
-    button.danger {
-      background: rgba(248, 113, 113, 0.14);
-      border-color: rgba(248, 113, 113, 0.45);
-      color: #fecaca;
+    button.btn-danger {
+      color: var(--crit);
+      border-color: rgba(185, 28, 28, 0.35);
+      background: var(--crit-bg);
     }
 
-    button.danger:hover {
-      background: rgba(248, 113, 113, 0.22);
-      border-color: var(--crit);
+    button.btn-danger:hover {
+      background: rgba(185, 28, 28, 0.14);
     }
 
-    /* Activity log */
-    .activity-list {
-      display: flex;
-      flex-direction: column;
-      max-height: 240px;
-      overflow-y: auto;
-    }
-
-    .activity-row {
-      display: grid;
-      grid-template-columns: 64px 72px minmax(0, 1fr);
-      gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
+    button.btn-sm {
+      padding: 5px 10px;
       font-size: 12px;
-      align-items: baseline;
     }
 
-    .activity-row:last-child {
-      border-bottom: none;
-    }
-
-    .activity-time {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
-    }
-
-    .activity-src {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .activity-src.atom {
-      color: var(--atom);
-    }
-
-    .activity-msg {
-      color: var(--text-primary);
-      overflow-wrap: anywhere;
-    }
-
-    /* 7-stage Material Passport progress bar */
-    .pipeline-bar {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .stage-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-control);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .stage-pill.approved, .stage-pill.done {
-      border-color: rgba(52, 211, 153, 0.35);
-    }
-
-    .stage-pill.running {
-      border-color: var(--accent);
-      background: var(--surface-raised);
-    }
-
-    .stage-pill.placeholder {
-      border-style: dashed;
-      border-color: var(--border-strong);
-    }
-
-    .stage-name {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .stage-status {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .stage-pill.approved .stage-status,
-    .stage-pill.done .stage-status {
-      color: var(--ok);
-    }
-
-    .stage-pill.running .stage-status {
-      color: var(--accent);
-    }
-
-    .passport-summary {
+    .passport-detail {
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
@@ -586,44 +532,113 @@
       color: var(--text-secondary);
     }
 
-    .passport-code {
+    .marking-chip {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--text-primary);
-      background: var(--surface-raised);
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 6px 8px;
       overflow-wrap: anywhere;
     }
 
-    @media (max-width: 1120px) {
-      .pipeline-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-      .workspace-grid {
+    /* Disclosure for fault injection & manual overrides (keeps primary UI calm) */
+    details.sim-drawer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    details.sim-drawer summary {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    details.sim-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .drawer-body {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Activity log */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 60px 64px minmax(0, 1fr);
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      align-items: baseline;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .log-src {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .log-src.atom {
+      color: var(--accent);
+    }
+
+    .log-msg {
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      .layout {
         grid-template-columns: 1fr;
       }
-      .kpi-grid {
+      .figures {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stage-box {
+        height: 300px;
       }
     }
 
-    @media (max-width: 560px) {
-      .pipeline-bar {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (max-width: 480px) {
+      .shell {
+        padding: 12px;
       }
-      .app-shell {
-        padding: 16px;
-      }
-      .viewport-stage {
-        height: 300px;
-      }
-      .kpi-grid {
+      .figures {
         grid-template-columns: 1fr;
-      }
-      .activity-row {
-        grid-template-columns: 58px 64px minmax(0, 1fr);
       }
     }
 
@@ -635,183 +650,155 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="shell">
     <header class="topbar">
-      <div class="brand-group">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <circle cx="12" cy="12" r="4"></circle>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            <ellipse cx="12" cy="12" rx="9.2" ry="3.8" stroke="currentColor" stroke-width="1.6" />
+            <ellipse cx="12" cy="12" rx="9.2" ry="3.8" transform="rotate(60 12 12)" stroke="currentColor" stroke-width="1.6" />
+            <ellipse cx="12" cy="12" rx="9.2" ry="3.8" transform="rotate(120 12 12)" stroke="currentColor" stroke-width="1.6" />
           </svg>
         </div>
         <div>
           <h1 class="brand-title">AtomLine</h1>
-          <div class="brand-sub">HDPE pipe extrusion line and robotic sorting cell</div>
+          <div class="brand-sub">HDPE pipe extrusion line</div>
         </div>
       </div>
 
-      <div class="status-strip" role="status" aria-live="polite">
-        <span class="status-item">
-          <span id="connDot" class="live-dot" aria-hidden="true"></span>
-          <span id="connLabel">Connected</span>
-        </span>
-        <span class="status-item">Order <strong id="order">ORD-110-PN16</strong></span>
-        <span class="status-item">Mode <strong id="mode">advisory</strong></span>
-        <span class="status-item">Robot <strong id="robot">idle</strong></span>
+      <div class="meta-strip" role="status" aria-live="polite">
+        <span class="meta-item"><span id="connDot" class="dot" aria-hidden="true"></span><span id="connLabel">Connected</span></span>
+        <span class="meta-item">Order <strong id="order">ORD-110-PN16</strong></span>
+        <span class="meta-item">Mode <strong id="mode">advisory</strong></span>
+        <span class="meta-item">Robot <strong id="robot">idle</strong></span>
       </div>
     </header>
 
-    <section class="pipeline-bar" id="pipelineBar" aria-label="Material Passport 7-stage pipeline">
-      <div class="stage-pill placeholder"><span class="stage-name">1. Research</span><span class="stage-status">placeholder</span></div>
-      <div class="stage-pill placeholder"><span class="stage-name">2. CAD</span><span class="stage-status">placeholder</span></div>
-      <div class="stage-pill"><span class="stage-name">3. Design Check</span><span class="stage-status">done</span></div>
-      <div class="stage-pill"><span class="stage-name">4. Process Planner</span><span class="stage-status">pending</span></div>
-      <div class="stage-pill"><span class="stage-name">5. Trial</span><span class="stage-status">pending</span></div>
-      <div class="stage-pill"><span class="stage-name">6. Production</span><span class="stage-status">pending</span></div>
-      <div class="stage-pill"><span class="stage-name">7. Learning</span><span class="stage-status">pending</span></div>
-    </section>
+    <nav class="stepper" id="pipelineBar" aria-label="Material Passport stages"></nav>
 
-    <main class="workspace-grid">
-      <div class="left-col">
-        <section class="panel viewport-panel" aria-label="Live 3D factory floor">
-          <div class="viewport-toolbar">
-            <div class="camera-tabs" role="group" aria-label="Camera presets">
-              <button type="button" class="btn-sm active" data-cam="overview">Overview</button>
-              <button type="button" class="btn-sm" data-cam="extruder">Extruder and die</button>
-              <button type="button" class="btn-sm" data-cam="gauge">Ultrasonic gauge</button>
-              <button type="button" class="btn-sm" data-cam="robot">Robot sorting cell</button>
+    <main class="layout">
+      <div class="col">
+        <section class="surface stage-card" aria-label="Live 3D factory floor">
+          <div class="stage-toolbar">
+            <div class="seg-group" role="group" aria-label="Camera view">
+              <button type="button" class="seg-btn active" data-cam="overview">Overview</button>
+              <button type="button" class="seg-btn" data-cam="extruder">Extruder</button>
+              <button type="button" class="seg-btn" data-cam="gauge">Gauge</button>
+              <button type="button" class="seg-btn" data-cam="robot">Sorting cell</button>
             </div>
-            <button type="button" id="motionToggle" class="btn-sm" aria-pressed="false">Pause 3D</button>
+            <button type="button" id="motionToggle" class="btn btn-sm" aria-pressed="false">Pause 3D</button>
           </div>
 
-          <div class="viewport-stage">
-            <canvas id="factoryCanvas" aria-label="Interactive 3D view of the HDPE pipe extrusion conveyor and IPR sorting robot"></canvas>
-            <div id="viewportFallback" class="viewport-fallback">
+          <div class="stage-box">
+            <canvas id="factoryCanvas" aria-label="Interactive 3D view of the HDPE pipe extrusion line and sorting robot"></canvas>
+            <div id="viewportFallback" class="stage-fallback">
               3D viewport unavailable in this browser session. Live telemetry and controls remain active.
             </div>
-            <div class="viewport-hud" aria-hidden="true">
-              <span class="hud-chip">OD <strong id="hudOd">110 mm</strong></span>
-              <span class="hud-chip">Wall <strong id="hudWall">10.28 mm</strong></span>
-              <span class="hud-chip">Belt <strong id="hudBelt">1.18 m/min</strong></span>
+            <div class="stage-hud" aria-hidden="true">
+              <span class="hud-tag">OD <strong id="hudOd">110 mm</strong></span>
+              <span class="hud-tag">Wall <strong id="hudWall">10.28 mm</strong></span>
+              <span class="hud-tag">Belt <strong id="hudBelt">1.18 m/min</strong></span>
             </div>
           </div>
         </section>
 
-        <section class="kpi-grid" aria-label="Key production metrics">
-          <div class="kpi-card">
-            <div class="kpi-label">Wall thickness</div>
-            <div id="wallVal" class="kpi-value">10.28 mm</div>
-            <div class="kpi-meta">Target <span id="targetWall">10.28</span> / Min <span id="minWall">10.00</span></div>
+        <section class="figures" aria-label="Production metrics">
+          <div class="figure">
+            <div class="figure-label">Wall thickness</div>
+            <div id="wallVal" class="figure-val">10.28 mm</div>
+            <div class="figure-sub">Target <span id="targetWall">10.28</span> / Min <span id="minWall">10.00</span></div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Haul-off speed</div>
-            <div id="speedVal" class="kpi-value">1.18 m/min</div>
-            <div class="kpi-meta">Screw <span id="rpm">48.0</span> RPM / Load <span id="load">68.0</span>%</div>
+          <div class="figure">
+            <div class="figure-label">Haul-off speed</div>
+            <div id="speedVal" class="figure-val">1.18 m/min</div>
+            <div class="figure-sub">Screw <span id="rpm">48.0</span> RPM / Load <span id="load">68.0</span>%</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Good vs scrap</div>
-            <div class="kpi-value"><span id="good">0</span> / <span id="scrap">0</span></div>
-            <div class="kpi-meta">Total <span id="total">0</span> / Ovality <span id="ovality">0.65</span> mm</div>
+          <div class="figure">
+            <div class="figure-label">Good / scrap</div>
+            <div class="figure-val"><span id="good">0</span> / <span id="scrap">0</span></div>
+            <div class="figure-sub">Ovality <span id="ovality">0.65</span> mm</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Resin saved</div>
-            <div id="resinVal" class="kpi-value ok">0.00 kg</div>
-            <div class="kpi-meta">Direct savings $<span id="resinUsd">0.00</span></div>
+          <div class="figure">
+            <div class="figure-label">Resin saved</div>
+            <div id="resinVal" class="figure-val ok">0.00 kg</div>
+            <div class="figure-sub">$<span id="resinUsd">0.00</span> vs baseline</div>
           </div>
         </section>
 
-        <section class="panel" aria-label="ISO 4065 wall tolerance band">
-          <div class="panel-header">
-            <h2 class="panel-title">ISO 4065 wall tolerance window</h2>
-            <span id="tolStatus" class="kpi-meta">Within target band</span>
+        <section class="surface" aria-label="ISO 4065 wall tolerance window">
+          <div class="surface-head">
+            <h2 class="surface-title">ISO 4065 wall tolerance</h2>
+            <span id="tolStatus" class="mono-note">Within target band</span>
           </div>
-          <div class="tolerance-bar-wrap">
-            <div class="tolerance-track">
-              <div class="tolerance-safe-zone"></div>
-              <div id="tolMarker" class="tolerance-marker" style="left: 50%"></div>
-            </div>
-            <div class="tolerance-scale">
-              <span id="scaleMin">9.50 mm</span>
-              <span id="scaleIso">ISO min 10.00 mm</span>
-              <span id="scaleTarget">Target 10.28 mm</span>
-              <span id="scaleMax">11.50 mm</span>
-            </div>
+          <div class="tol-track">
+            <div class="tol-safe"></div>
+            <div id="tolMarker" class="tol-needle" style="left: 50%"></div>
+          </div>
+          <div class="tol-ticks">
+            <span id="scaleMin">9.50 mm</span>
+            <span id="scaleIso">ISO min 10.00 mm</span>
+            <span id="scaleTarget">Target 10.28 mm</span>
+            <span id="scaleMax">11.50 mm</span>
           </div>
         </section>
       </div>
 
-      <div class="right-col">
-        <section class="panel" aria-label="Material Passport gates and trial runner">
-          <div class="panel-header">
-            <h2 class="panel-title">Pipeline gates and trial runner</h2>
-            <span id="passportId" class="kpi-meta">MP</span>
+      <div class="col">
+        <section class="surface" aria-label="Next pipeline action">
+          <div class="surface-head">
+            <h2 class="surface-title">Material Passport</h2>
+            <span id="passportId" class="mono-note">MP</span>
           </div>
-          <div class="control-group">
-            <div class="control-row">
-              <button type="button" id="btnGate1" class="primary" onclick="postPipeline('/pipeline/gate1-approve', {})">Gate 1: Approve design</button>
-              <button type="button" id="btnPlan" onclick="postPipeline('/pipeline/plan', {throughput_kg_per_hr: 300})">Run Process Planner (v0)</button>
-              <button type="button" id="btnTrial" onclick="postPipeline('/pipeline/trial', {simulate_v0_tweak: true})">Run Trial (v0 to v1)</button>
-              <button type="button" id="btnGate2" class="primary" onclick="postPipeline('/pipeline/gate2-approve', {})">Gate 2: Lock Golden Recipe</button>
-              <button type="button" id="btnLearn" onclick="postPipeline('/pipeline/learn', {})">Save Learning lesson</button>
-              <button type="button" onclick="postPipeline('/passport/reset', {})">Reset passport</button>
+
+          <div class="action-row">
+            <button type="button" id="nextStageBtn" class="btn btn-primary" onclick="runNextStage()">Gate 1: Approve design</button>
+            <button type="button" class="btn" onclick="postPipeline('/passport/reset', {})">Reset</button>
+          </div>
+
+          <div id="passportSummary" class="passport-detail">
+            <div>Approve Gate 1 to run Process Planner</div>
+          </div>
+
+          <details class="sim-drawer">
+            <summary>Operator overrides and fault simulation</summary>
+            <div class="drawer-body">
+              <div class="action-row">
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'set_haul_off_speed', value:1.18, approved:true})">Nominal 1.18 m/min</button>
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'set_haul_off_speed', value:1.28, approved:true})">Speed up 1.28 m/min</button>
+                <button type="button" class="btn btn-sm" onclick="changeover(160)">Order 160 mm</button>
+                <button type="button" class="btn btn-sm" onclick="changeover(110)">Order 110 mm</button>
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'inject_fault', wall_drift_mm:0.85})">Inject wall drift</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="sendCmd({action:'inject_fault', defect:'surface_bubble'})">Inject defect</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="sendCmd({action:'reject_part', approved:true})">Divert scrap</button>
+                <button type="button" class="btn btn-sm" onclick="sendCmd({action:'clear_fault'})">Clear faults</button>
+              </div>
+              <div class="seg-group" role="group" aria-label="Safety mode">
+                <button type="button" id="modeShadow" class="seg-btn" onclick="sendCmd({action:'set_mode', mode:'shadow'})">Shadow</button>
+                <button type="button" id="modeAdvisory" class="seg-btn active" onclick="sendCmd({action:'set_mode', mode:'advisory'})">Advisory</button>
+                <button type="button" id="modeClosed" class="seg-btn" onclick="sendCmd({action:'set_mode', mode:'closed_loop'})">Closed loop</button>
+              </div>
             </div>
+          </details>
+        </section>
+
+        <section class="surface" aria-label="Live alerts">
+          <div class="surface-head">
+            <h2 class="surface-title">Alerts</h2>
           </div>
-          <div id="passportSummary" class="passport-summary">
-            <div>Waiting for Gate 1 approval to run Process Planner</div>
+          <div id="alerts" class="alerts-stack" role="status" aria-live="polite">
+            <div class="empty">All parameters within ISO tolerance</div>
           </div>
         </section>
 
-        <section class="panel" aria-label="Live alerts and recommendations">
-          <div class="panel-header">
-            <h2 class="panel-title">Alerts and recommendations</h2>
+        <section class="surface" aria-label="Activity log">
+          <div class="surface-head">
+            <h2 class="surface-title">Activity log</h2>
           </div>
-          <div id="alerts" class="alerts-list" role="status" aria-live="polite">
-            <div class="empty-state">All parameters within ISO tolerance</div>
-          </div>
-        </section>
-
-        <section class="panel" aria-label="Operator and simulation controls">
-          <div class="panel-header">
-            <h2 class="panel-title">Operator controls</h2>
-          </div>
-          <div class="control-group">
-            <div>
-              <div class="control-group-label">Haul-off and recipe</div>
-              <div class="control-row">
-                <button type="button" class="primary" onclick="sendCmd({action:'set_haul_off_speed', value:1.18, approved:true})">Set nominal (1.18 m/min)</button>
-                <button type="button" onclick="sendCmd({action:'set_haul_off_speed', value:1.28, approved:true})">Speed up (1.28 m/min)</button>
-                <button type="button" onclick="changeover(160)">Changeover to 160 mm</button>
-                <button type="button" onclick="changeover(110)">Changeover to 110 mm</button>
-              </div>
-            </div>
-
-            <div>
-              <div class="control-group-label">Deployment safety mode</div>
-              <div class="control-row">
-                <button type="button" id="modeShadow" onclick="sendCmd({action:'set_mode', mode:'shadow'})">Shadow</button>
-                <button type="button" id="modeAdvisory" onclick="sendCmd({action:'set_mode', mode:'advisory'})">Advisory</button>
-                <button type="button" id="modeClosed" onclick="sendCmd({action:'set_mode', mode:'closed_loop'})">Closed loop</button>
-              </div>
-            </div>
-
-            <div>
-              <div class="control-group-label">Fault injection and scrap sorting</div>
-              <div class="control-row">
-                <button type="button" onclick="sendCmd({action:'inject_fault', wall_drift_mm:0.85})">Inject wall drift (+0.85 mm)</button>
-                <button type="button" class="danger" onclick="sendCmd({action:'inject_fault', defect:'surface_bubble'})">Inject surface defect</button>
-                <button type="button" class="danger" onclick="sendCmd({action:'reject_part', approved:true})">Divert scrap with robot</button>
-                <button type="button" onclick="sendCmd({action:'clear_fault'})">Clear faults</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel" aria-label="AI and operator activity log">
-          <div class="panel-header">
-            <h2 class="panel-title">Activity log</h2>
-          </div>
-          <div id="activity" class="activity-list">
-            <div class="empty-state">Waiting for Atom or operator actions</div>
+          <div id="activity" class="log-list">
+            <div class="empty">Waiting for Atom or operator actions</div>
           </div>
         </section>
       </div>
@@ -819,7 +806,6 @@
   </div>
 
   <script>
-    // Shared live state read by both the DOM telemetry panel and the 3D WebGL scene
     window.__ATOMLINE_STATE__ = {
       outer_diameter_mm: 110,
       nominal_wall_mm: 10.0,
@@ -829,39 +815,43 @@
       surface_defect_detected: false,
       robot_action: 'idle',
       mode: 'advisory',
-      alerts: [],
+      passport: null,
       paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     };
 
+    let nextAction = { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
+
+    function computeNextAction(passport) {
+      if (!passport || !passport.stages) return { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
+      const s = passport.stages;
+      if (s.design_check.status !== 'approved') return { path: '/pipeline/gate1-approve', body: {}, label: 'Gate 1: Approve design' };
+      if (s.process_planner.status !== 'done') return { path: '/pipeline/plan', body: { throughput_kg_per_hr: 300, saw_length_m: 6 }, label: 'Run Process Planner (v0)' };
+      if (s.trial.status === 'pending') return { path: '/pipeline/trial', body: { simulate_v0_tweak: true }, label: 'Run Trial (v0 to v1)' };
+      if (s.trial.status !== 'approved') return { path: '/pipeline/gate2-approve', body: {}, label: 'Gate 2: Lock Golden Recipe' };
+      if (s.learning.status !== 'done') return { path: '/pipeline/learn', body: {}, label: 'Save Learning lesson' };
+      return { path: '/passport/reset', body: {}, label: 'Start next order' };
+    }
+
+    async function runNextStage() {
+      await postPipeline(nextAction.path, nextAction.body);
+    }
+
     async function sendCmd(body) {
       try {
-        await fetch('/command', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
+        await fetch('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         await refreshTelemetry();
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (err) { console.error(err); }
     }
 
     async function postPipeline(path, body) {
       try {
-        const res = await fetch(path, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
+        const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await res.json();
         if (data.error) {
-          document.getElementById('passportSummary').innerHTML =
-            `<div style="color:var(--warn)">${data.error}</div>`;
+          document.getElementById('passportSummary').innerHTML = `<div style="color:var(--warn)">${data.error}</div>`;
         }
         await refreshTelemetry();
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (err) { console.error(err); }
     }
 
     async function changeover(od) {
@@ -869,24 +859,16 @@
         ? { order_id: 'ORD-160-PN16', outer_diameter_mm: 160, nominal_wall_mm: 14.55, target_wall_mm: 14.94, screw_rpm: 75.5, haul_off_speed_m_per_min: 0.81 }
         : { order_id: 'ORD-110-PN16', outer_diameter_mm: 110, nominal_wall_mm: 10.0, target_wall_mm: 10.28, screw_rpm: 51.9, haul_off_speed_m_per_min: 1.18 };
       try {
-        await fetch('/recipe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(recipe),
-        });
+        await fetch('/recipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(recipe) });
         await refreshTelemetry();
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (err) { console.error(err); }
     }
 
     async function refreshTelemetry() {
       try {
-        const res = await fetch('/telemetry');
-        const d = await res.json();
+        const d = await (await fetch('/telemetry')).json();
         document.getElementById('connDot').classList.remove('offline');
         document.getElementById('connLabel').textContent = 'Connected';
-
         document.getElementById('order').textContent = d.order_id;
         document.getElementById('mode').textContent = d.mode;
         document.getElementById('robot').textContent = d.live.robot_action;
@@ -897,19 +879,21 @@
         const od = Number(d.spec.outer_diameter_mm);
         const speed = Number(d.live.haul_off_speed_m_per_min);
 
-        window.__ATOMLINE_STATE__.outer_diameter_mm = od;
-        window.__ATOMLINE_STATE__.nominal_wall_mm = minWall;
-        window.__ATOMLINE_STATE__.target_wall_mm = targetWall;
-        window.__ATOMLINE_STATE__.measured_wall_mm = wall;
-        window.__ATOMLINE_STATE__.haul_off_speed_m_per_min = speed;
-        window.__ATOMLINE_STATE__.surface_defect_detected = Boolean(d.live.surface_defect_detected);
-        window.__ATOMLINE_STATE__.robot_action = d.live.robot_action;
-        window.__ATOMLINE_STATE__.mode = d.mode;
-        window.__ATOMLINE_STATE__.alerts = d.alerts || [];
+        Object.assign(window.__ATOMLINE_STATE__, {
+          outer_diameter_mm: od,
+          nominal_wall_mm: minWall,
+          target_wall_mm: targetWall,
+          measured_wall_mm: wall,
+          haul_off_speed_m_per_min: speed,
+          surface_defect_detected: Boolean(d.live.surface_defect_detected),
+          robot_action: d.live.robot_action,
+          mode: d.mode,
+          passport: d.passport || null,
+        });
 
         const wallEl = document.getElementById('wallVal');
         wallEl.textContent = wall.toFixed(2) + ' mm';
-        wallEl.className = 'kpi-value' + (wall < minWall + 0.05 ? ' crit' : wall > targetWall + 0.35 ? ' warn' : '');
+        wallEl.className = 'figure-val' + (wall < minWall + 0.05 ? ' crit' : wall > targetWall + 0.35 ? ' warn' : '');
 
         document.getElementById('targetWall').textContent = targetWall.toFixed(2);
         document.getElementById('minWall').textContent = minWall.toFixed(2);
@@ -918,7 +902,6 @@
         document.getElementById('load').textContent = Number(d.live.motor_load_pct).toFixed(1);
         document.getElementById('good').textContent = String(d.counters.good_segments);
         document.getElementById('scrap').textContent = String(d.counters.scrap_segments);
-        document.getElementById('total').textContent = String(d.counters.total_segments);
         document.getElementById('ovality').textContent = Number(d.live.measured_ovality_mm).toFixed(2);
         document.getElementById('resinVal').textContent = Number(d.counters.resin_saved_kg).toFixed(2) + ' kg';
         document.getElementById('resinUsd').textContent = Number(d.counters.resin_saved_usd).toFixed(2);
@@ -927,7 +910,6 @@
         document.getElementById('hudWall').textContent = wall.toFixed(2) + ' mm';
         document.getElementById('hudBelt').textContent = speed.toFixed(2) + ' m/min';
 
-        // Update tolerance window bar
         const low = minWall - 0.5;
         const high = minWall + 1.5;
         const pct = Math.max(2, Math.min(98, ((wall - low) / (high - low)) * 100));
@@ -935,25 +917,24 @@
         marker.style.left = pct + '%';
         marker.style.backgroundColor = wall < minWall + 0.05 ? 'var(--crit)' : wall > targetWall + 0.35 ? 'var(--warn)' : 'var(--ok)';
         document.getElementById('scaleMin').textContent = low.toFixed(2) + ' mm';
-        document.getElementById('scaleIso').textContent = 'ISO min ' + minWall.toFixed(2) + ' mm';
-        document.getElementById('scaleTarget').textContent = 'Target ' + targetWall.toFixed(2) + ' mm';
+        document.getElementById('scaleIso').textContent = 'ISO min ' + minWall.toFixed(2);
+        document.getElementById('scaleTarget').textContent = 'Target ' + targetWall.toFixed(2);
         document.getElementById('scaleMax').textContent = high.toFixed(2) + ' mm';
         document.getElementById('tolStatus').textContent =
           wall < minWall + 0.05 ? 'Below ISO minimum' : wall > targetWall + 0.35 ? 'Over target (resin waste)' : 'Within target band';
 
-        // Highlight active safety mode button
         document.getElementById('modeShadow').classList.toggle('active', d.mode === 'shadow');
         document.getElementById('modeAdvisory').classList.toggle('active', d.mode === 'advisory');
         document.getElementById('modeClosed').classList.toggle('active', d.mode === 'closed_loop');
 
         const alertsEl = document.getElementById('alerts');
         if (!d.alerts.length) {
-          alertsEl.innerHTML = '<div class="empty-state">All parameters within ISO tolerance</div>';
+          alertsEl.innerHTML = '<div class="empty">All parameters within ISO tolerance</div>';
         } else {
           alertsEl.innerHTML = d.alerts.map((a) => `
-            <div class="alert-item ${a.severity === 'critical' ? 'critical' : ''}">
-              <div class="alert-head"><span class="alert-code">${a.code}</span><span>${a.message}</span></div>
-              <div class="alert-rec">Recommendation: ${a.recommendation}</div>
+            <div class="alert-box ${a.severity === 'critical' ? 'critical' : ''}">
+              <div class="alert-title"><span class="alert-code">${a.code}</span>${a.message}</div>
+              <div class="alert-rec">${a.recommendation}</div>
             </div>
           `).join('');
         }
@@ -961,54 +942,56 @@
         const actEl = document.getElementById('activity');
         const log = d.activity_log || [];
         if (!log.length) {
-          actEl.innerHTML = '<div class="empty-state">Waiting for Atom or operator actions</div>';
+          actEl.innerHTML = '<div class="empty">Waiting for Atom or operator actions</div>';
         } else {
           actEl.innerHTML = log.map((e) => `
-            <div class="activity-row">
-              <span class="activity-time">${e.time}</span>
-              <span class="activity-src ${e.source === 'atom' ? 'atom' : ''}">${e.source.toUpperCase()}</span>
-              <span class="activity-msg">${e.message}</span>
+            <div class="log-row">
+              <span class="log-time">${e.time}</span>
+              <span class="log-src ${e.source === 'atom' ? 'atom' : ''}">${e.source.toUpperCase()}</span>
+              <span class="log-msg">${e.message}</span>
             </div>
           `).join('');
         }
 
-        // Render 7-stage Material Passport bar and summary
         if (d.passport && d.passport.stages) {
           const stg = d.passport.stages;
           document.getElementById('passportId').textContent = d.passport.passport_id || 'MP';
-          const order = [
+          nextAction = computeNextAction(d.passport);
+          document.getElementById('nextStageBtn').textContent = nextAction.label;
+
+          const stages = [
             ['research', '1. Research'],
             ['cad', '2. CAD'],
             ['design_check', '3. Design Check'],
-            ['process_planner', '4. Process Planner'],
+            ['process_planner', '4. Planner'],
             ['trial', '5. Trial'],
             ['production', '6. Production'],
             ['learning', '7. Learning'],
           ];
-          document.getElementById('pipelineBar').innerHTML = order.map(([key, label]) => {
-            const s = (stg[key] && stg[key].status) || 'pending';
-            return `<div class="stage-pill ${s}"><span class="stage-name">${label}</span><span class="stage-status">${s}</span></div>`;
+          document.getElementById('pipelineBar').innerHTML = stages.map(([k, label], idx) => {
+            const st = (stg[k] && stg[k].status) || 'pending';
+            const sep = idx < stages.length - 1 ? '<span class="step-sep" aria-hidden="true">/</span>' : '';
+            return `<span class="step ${st}" title="${label}: ${st}"><span class="step-dot" aria-hidden="true"></span><span>${label}</span></span>${sep}`;
           }).join('');
 
           const lines = [];
           const pp = stg.process_planner && stg.process_planner.data;
           if (pp && pp.recipe) {
-            lines.push(`<div>Recipe <strong>${pp.recipe.version}</strong>: ${pp.recipe.haul_off_speed_m_per_min} m/min (${pp.recipe.throughput_kg_per_hr} kg/hr), saw ${pp.recipe.saw_length_m} m</div>`);
-            lines.push(`<div class="passport-code">${pp.recipe.marking_text}</div>`);
+            lines.push(`<div>Recipe <strong>${pp.recipe.version}</strong> · ${pp.recipe.haul_off_speed_m_per_min} m/min (${pp.recipe.throughput_kg_per_hr} kg/hr) · saw ${pp.recipe.saw_length_m} m</div>`);
+            lines.push(`<div class="marking-chip">${pp.recipe.marking_text}</div>`);
           }
           const tr = stg.trial && stg.trial.data;
           if (tr) {
             const rounds = stg.trial.rounds || [];
-            const last = rounds[rounds.length - 1];
             const labOk = tr.lab_tests && tr.lab_tests.hydrostatic_pressure_test && tr.lab_tests.hydrostatic_pressure_test.passed;
-            lines.push(`<div>Trial (${rounds.length} rounds, final <strong>${tr.final_recipe.version}</strong> @ ${tr.final_recipe.haul_off_speed_m_per_min} m/min): simulated hydrostatic test <strong>${labOk ? 'PASS' : 'FAIL'}</strong></div>`);
+            lines.push(`<div>Trial (${rounds.length} rounds → <strong>${tr.final_recipe.version}</strong> @ ${tr.final_recipe.haul_off_speed_m_per_min} m/min) · simulated hydrostatic test <strong>${labOk ? 'PASS' : 'FAIL'}</strong></div>`);
           }
           const lr = stg.learning && stg.learning.data && stg.learning.data.latest_lesson;
           if (lr) {
-            lines.push(`<div><strong>Next-order lesson:</strong> ${lr.lesson}</div>`);
+            lines.push(`<div><strong>Lesson saved:</strong> ${lr.lesson}</div>`);
           }
           if (!lines.length) {
-            lines.push('<div>Approve Gate 1 to run Process Planner (Research and CAD use teammate placeholders)</div>');
+            lines.push('<div>Research and CAD use teammate placeholders. Approve Gate 1 to run Process Planner.</div>');
           }
           document.getElementById('passportSummary').innerHTML = lines.join('');
         }
@@ -1046,20 +1029,19 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.05;
 
+      // Bright architectural studio scene
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0d1015);
-      scene.fog = new THREE.Fog(0x0d1015, 18, 34);
+      scene.background = new THREE.Color(0xebeae4);
+      scene.fog = new THREE.Fog(0xebeae4, 22, 42);
 
-      const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 80);
-
-      // Camera presets
+      const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 80);
       const presets = {
-        overview: { pos: new THREE.Vector3(0.8, 5.4, 10.6), target: new THREE.Vector3(0.4, 1.1, 0) },
+        overview: { pos: new THREE.Vector3(0.6, 5.2, 10.8), target: new THREE.Vector3(0.4, 1.1, 0) },
         extruder: { pos: new THREE.Vector3(-6.2, 3.0, 5.2), target: new THREE.Vector3(-4.8, 1.3, 0) },
-        gauge:    { pos: new THREE.Vector3(0.2, 2.5, 4.4),  target: new THREE.Vector3(0.0, 1.25, 0) },
-        robot:    { pos: new THREE.Vector3(6.2, 3.6, 5.6),  target: new THREE.Vector3(4.5, 1.1, 0.3) },
+        gauge:    { pos: new THREE.Vector3(0.2, 2.4, 4.3),  target: new THREE.Vector3(0.0, 1.25, 0) },
+        robot:    { pos: new THREE.Vector3(6.2, 3.5, 5.5),  target: new THREE.Vector3(4.5, 1.1, 0.2) },
       };
       let camTargetPos = presets.overview.pos.clone();
       let camLookAt = presets.overview.target.clone();
@@ -1067,18 +1049,14 @@
       camera.position.copy(camTargetPos);
       camera.lookAt(currentLookAt);
 
-      // Pointer drag orbit
-      let dragging = false;
-      let lastX = 0;
-      let lastY = 0;
+      let dragging = false, lastX = 0, lastY = 0;
       canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
       window.addEventListener('pointerup', () => { dragging = false; });
       window.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         const dx = (e.clientX - lastX) * 0.008;
         const dy = (e.clientY - lastY) * 0.008;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        lastX = e.clientX; lastY = e.clientY;
         const offset = camTargetPos.clone().sub(camLookAt);
         const sph = new THREE.Spherical().setFromVector3(offset);
         sph.theta -= dx;
@@ -1104,103 +1082,105 @@
         });
       });
 
-      // Studio-industrial lighting
-      scene.add(new THREE.AmbientLight(0xdbe4f0, 0.55));
-      const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.6);
-      keyLight.position.set(6, 11, 7);
+      // Daylight studio 3-point lighting
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d7cf, 1.15));
+      const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.65);
+      keyLight.position.set(7, 13, 8);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
       keyLight.shadow.camera.near = 2;
-      keyLight.shadow.camera.far = 28;
+      keyLight.shadow.camera.far = 30;
       keyLight.shadow.camera.left = -10;
       keyLight.shadow.camera.right = 10;
       keyLight.shadow.camera.top = 8;
       keyLight.shadow.camera.bottom = -8;
+      keyLight.shadow.bias = -0.0005;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.5);
-      rimLight.position.set(-8, 6, -6);
-      scene.add(rimLight);
+      const fillLight = new THREE.DirectionalLight(0xe0ecff, 0.55);
+      fillLight.position.set(-8, 6, -5);
+      scene.add(fillLight);
 
-      // Factory floor + subtle calibration grid
+      // Matte architectural floor + subtle blueprint grid
       const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(36, 24),
-        new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.9, metalness: 0.1 })
+        new THREE.PlaneGeometry(40, 26),
+        new THREE.MeshStandardMaterial({ color: 0xe6e5de, roughness: 0.92, metalness: 0.0 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
 
-      const grid = new THREE.GridHelper(28, 28, 0x262d38, 0x181d25);
-      grid.position.y = 0.005;
+      const grid = new THREE.GridHelper(28, 28, 0xc9c8bf, 0xd9d8d0);
+      grid.position.y = 0.004;
       scene.add(grid);
 
-      // Shared industrial materials
-      const steelDark = new THREE.MeshStandardMaterial({ color: 0x222831, roughness: 0.5, metalness: 0.65 });
-      const steelMid = new THREE.MeshStandardMaterial({ color: 0x3b4454, roughness: 0.4, metalness: 0.7 });
-      const amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.3 });
-      const beltMat = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.85, metalness: 0.1 });
-      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.1 });
+      // Machined light-industrial materials (Braun / Siemens studio palette)
+      const chassisMat = new THREE.MeshStandardMaterial({ color: 0xd2d5dc, roughness: 0.45, metalness: 0.25 });
+      const aluminumMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b2, roughness: 0.35, metalness: 0.65 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.55, metalness: 0.3 });
+      const copperBandMat = new THREE.MeshStandardMaterial({ color: 0xc26a1b, roughness: 0.35, metalness: 0.55 });
+      const robotOrangeMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.38, metalness: 0.2 });
+      const beltMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.85, metalness: 0.05 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.05 });
 
-      // 1. Extruder + Hopper + Die Head (left: x = -6.2 to -3.8)
+      // 1. Extruder + Hopper + Die Head
       const extruderGroup = new THREE.Group();
-      const extBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.4), steelDark);
+      const extBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.4), chassisMat);
       extBase.position.set(-5.3, 0.55, 0);
-      extBase.castShadow = true;
-      extBase.receiveShadow = true;
+      extBase.castShadow = true; extBase.receiveShadow = true;
       extruderGroup.add(extBase);
 
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 2.2, 24), steelMid);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 2.2, 24), aluminumMat);
       barrel.rotation.z = Math.PI / 2;
       barrel.position.set(-4.8, 1.35, 0);
       barrel.castShadow = true;
       extruderGroup.add(barrel);
 
-      // Heater bands along barrel
       for (let i = 0; i < 3; i++) {
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 24), amberMat);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 24), copperBandMat);
         band.rotation.z = Math.PI / 2;
         band.position.set(-5.4 + i * 0.55, 1.35, 0);
         extruderGroup.add(band);
       }
 
-      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.18, 0.9, 20), steelMid);
+      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.18, 0.9, 20), aluminumMat);
       hopper.position.set(-5.8, 2.05, 0);
       hopper.castShadow = true;
       extruderGroup.add(hopper);
 
-      const dieHead = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.55, 24), steelDark);
+      const dieHead = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.55, 24), darkTrimMat);
       dieHead.rotation.z = Math.PI / 2;
       dieHead.position.set(-3.55, 1.35, 0);
       extruderGroup.add(dieHead);
       scene.add(extruderGroup);
 
-      // 2. Vacuum Sizing & Cooling Tank (x = -3.0 to -1.1)
-      const tankFrame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 1.1), steelDark);
+      // 2. Vacuum Sizing & Cooling Tank
+      const tankFrame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 1.1), chassisMat);
       tankFrame.position.set(-2.05, 0.5, 0);
-      tankFrame.castShadow = true;
+      tankFrame.castShadow = true; tankFrame.receiveShadow = true;
       scene.add(tankFrame);
 
       const tankGlass = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.75, 0.95), glassMat);
       tankGlass.position.set(-2.05, 1.35, 0);
       scene.add(tankGlass);
 
-      // 3. Ultrasonic Wall-Thickness Gauge Ring (x = 0.0)
-      const gaugeStand = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 1.0), steelDark);
+      // 3. Ultrasonic Wall-Thickness Gauge Ring
+      const gaugeStand = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 1.0), chassisMat);
       gaugeStand.position.set(0.0, 0.5, 0);
+      gaugeStand.castShadow = true;
       scene.add(gaugeStand);
 
-      const gaugeRingMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x0b3b28, roughness: 0.3, metalness: 0.5 });
-      const gaugeRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.07, 16, 36), gaugeRingMat);
+      const gaugeRingMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.32, metalness: 0.35 });
+      const gaugeRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.075, 16, 36), gaugeRingMat);
       gaugeRing.rotation.y = Math.PI / 2;
       gaugeRing.position.set(0.0, 1.35, 0);
+      gaugeRing.castShadow = true;
       scene.add(gaugeRing);
 
-      // 4. Haul-Off Caterpillar Conveyor + Spinning Rollers (x = 0.8 to 4.4)
-      const conveyorBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 1.05), steelDark);
+      // 4. Haul-Off Caterpillar Conveyor + Rollers
+      const conveyorBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 1.05), chassisMat);
       conveyorBase.position.set(2.55, 0.425, 0);
-      conveyorBase.castShadow = true;
-      conveyorBase.receiveShadow = true;
+      conveyorBase.castShadow = true; conveyorBase.receiveShadow = true;
       scene.add(conveyorBase);
 
       const beltTop = new THREE.Mesh(new THREE.BoxGeometry(3.75, 0.1, 0.9), beltMat);
@@ -1210,21 +1190,20 @@
       const rollers = [];
       for (let i = 0; i < 6; i++) {
         const x = 1.0 + i * 0.62;
-        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.96, 16), steelMid);
+        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.96, 16), aluminumMat);
         r.rotation.x = Math.PI / 2;
         r.position.set(x, 1.0, 0);
-        // Notch marker so rotation is visible
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.98, 0.24), amberMat);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.98, 0.24), darkTrimMat);
         r.add(stripe);
         scene.add(r);
         rollers.push(r);
       }
 
-      // 5. Continuous Extruded Pipe + Moving Cut Pipe Segments
-      const hdpeMat = new THREE.MeshStandardMaterial({ color: 0x161a20, roughness: 0.38, metalness: 0.15 });
-      const pipeStripeMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35, metalness: 0.1 });
-      const defectMat = new THREE.MeshStandardMaterial({ color: 0xf87171, emissive: 0x5c1111, roughness: 0.4 });
-      const driftMat = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x3f2104, roughness: 0.4 });
+      // 5. Charcoal HDPE Pipe with Cobalt Water-Line Stripe
+      const hdpeMat = new THREE.MeshStandardMaterial({ color: 0x1f242c, roughness: 0.36, metalness: 0.12 });
+      const pipeStripeMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3, metalness: 0.05 });
+      const defectMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
+      const driftMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35 });
 
       function createPipeSegment(length = 1.25) {
         const g = new THREE.Group();
@@ -1251,19 +1230,19 @@
         segments.push(seg);
       }
 
-      // 6. Good Pallet (right-front) & Scrap Bin (right-back)
-      const goodPallet = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 1.3), new THREE.MeshStandardMaterial({ color: 0x1f3a2e, roughness: 0.8 }));
+      // 6. Good Pallet & Scrap Bin
+      const goodPallet = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 1.3), new THREE.MeshStandardMaterial({ color: 0x94b8a8, roughness: 0.75 }));
       goodPallet.position.set(5.8, 0.09, 0.0);
       goodPallet.receiveShadow = true;
       scene.add(goodPallet);
 
-      const scrapBin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 1.2), new THREE.MeshStandardMaterial({ color: 0x451a1a, roughness: 0.7 }));
+      const scrapBin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 1.2), new THREE.MeshStandardMaterial({ color: 0xd69e9e, roughness: 0.65 }));
       scrapBin.position.set(4.5, 0.325, -2.0);
       scrapBin.castShadow = true;
       scene.add(scrapBin);
 
-      // 7. Articulated 6-DOF IPR Robotic Sorting Arm (x = 4.6, z = 1.45)
-      const robotPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.9, 20), steelDark);
+      // 7. Articulated 6-DOF IPR Sorting Robot Arm
+      const robotPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.9, 20), darkTrimMat);
       robotPedestal.position.set(4.6, 0.45, 1.45);
       robotPedestal.castShadow = true;
       scene.add(robotPedestal);
@@ -1272,7 +1251,7 @@
       robotBase.position.set(4.6, 0.9, 1.45);
       scene.add(robotBase);
 
-      const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.36, 20), amberMat);
+      const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.36, 20), robotOrangeMat);
       turret.position.y = 0.18;
       robotBase.add(turret);
 
@@ -1280,7 +1259,7 @@
       upperArm.position.y = 0.34;
       robotBase.add(upperArm);
 
-      const upperMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.35, 0.18), steelMid);
+      const upperMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.35, 0.18), chassisMat);
       upperMesh.position.y = 0.67;
       upperMesh.castShadow = true;
       upperArm.add(upperMesh);
@@ -1289,16 +1268,15 @@
       foreArm.position.y = 1.3;
       upperArm.add(foreArm);
 
-      const foreMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), amberMat);
+      const foreMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), robotOrangeMat);
       foreMesh.position.y = 0.58;
       foreMesh.castShadow = true;
       foreArm.add(foreMesh);
 
-      const gripper = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.24), steelDark);
+      const gripper = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.24), darkTrimMat);
       gripper.position.y = 1.2;
       foreArm.add(gripper);
 
-      // Resize handler
       function resize() {
         const rect = canvas.parentElement.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
@@ -1309,7 +1287,6 @@
       resize();
       window.addEventListener('resize', resize);
 
-      // Animation loop
       let lastTime = performance.now();
       let robotSwing = 0;
 
@@ -1319,35 +1296,26 @@
         lastTime = now;
 
         const st = window.__ATOMLINE_STATE__;
-
-        // Smooth camera interpolation
         camera.position.lerp(camTargetPos, 0.08);
         currentLookAt.lerp(camLookAt, 0.08);
         camera.lookAt(currentLookAt);
 
-        // Pipe diameter scale (110 mm = 1.0, 160 mm = 1.38)
         const odScale = Math.max(0.75, Math.min(1.5, st.outer_diameter_mm / 110));
         continuousPipe.scale.set(1, odScale, odScale);
 
-        // Ultrasonic gauge ring semantic status
         const belowMin = st.measured_wall_mm < st.nominal_wall_mm + 0.05;
         const overTarget = st.measured_wall_mm > st.target_wall_mm + 0.35;
         if (belowMin || st.surface_defect_detected) {
-          gaugeRingMat.color.setHex(0xf87171);
-          gaugeRingMat.emissive.setHex(0x5c1111);
+          gaugeRingMat.color.setHex(0xdc2626);
         } else if (overTarget) {
-          gaugeRingMat.color.setHex(0xfbbf24);
-          gaugeRingMat.emissive.setHex(0x4d3206);
+          gaugeRingMat.color.setHex(0xd97706);
         } else {
-          gaugeRingMat.color.setHex(0x34d399);
-          gaugeRingMat.emissive.setHex(0x0b3b28);
+          gaugeRingMat.color.setHex(0x0f766e);
         }
 
         if (!st.paused) {
           const beltSpeed = st.haul_off_speed_m_per_min * 0.9;
-          for (const r of rollers) {
-            r.rotation.z -= beltSpeed * dt * 3.5;
-          }
+          for (const r of rollers) r.rotation.z -= beltSpeed * dt * 3.5;
 
           for (const seg of segments) {
             seg.scale.set(1, odScale, odScale);
@@ -1364,7 +1332,6 @@
               }
             } else {
               seg.position.x += beltSpeed * dt;
-              // Apply visual material based on live defect / drift state
               if (st.surface_defect_detected && seg.position.x > 0.8 && seg.position.x < 4.6) {
                 seg.userData.body.material = defectMat;
                 seg.userData.defective = true;
@@ -1387,7 +1354,6 @@
             }
           }
 
-          // Animate robotic sorting arm
           const isDiverting = st.robot_action === 'diverting_to_scrap_bin' || st.surface_defect_detected;
           const targetSwing = isDiverting ? -0.95 : 0.25;
           robotSwing += (targetSwing - robotSwing) * 0.1;

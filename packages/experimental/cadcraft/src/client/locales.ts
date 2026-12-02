@@ -6,6 +6,8 @@ export const en = {
   'guide.title': 'CadCraft',
   'guide.description': 'Draft 2D drawings with the agent',
   'frame.title': 'CadCraft drawing',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<string, string>
 
 /** CadCraft dictionary key union. */
@@ -17,6 +19,8 @@ export const zh = {
   'guide.title': 'CadCraft',
   'guide.description': '与智能体一起绘制二维图纸',
   'frame.title': 'CadCraft 图纸',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<CadcraftKey, string>
 
 /** Japanese dictionary with the same keys. */
@@ -25,6 +29,8 @@ export const ja = {
   'guide.title': 'CadCraft',
   'guide.description': 'エージェントと 2D 図面を作成',
   'frame.title': 'CadCraft 図面',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<CadcraftKey, string>
 
 /** Spanish dictionary with the same keys. */
@@ -33,6 +39,8 @@ export const es = {
   'guide.title': 'CadCraft',
   'guide.description': 'Dibuja planos 2D con el agente',
   'frame.title': 'Plano de CadCraft',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<CadcraftKey, string>
 
 /** French dictionary with the same keys. */
@@ -41,6 +49,8 @@ export const fr = {
   'guide.title': 'CadCraft',
   'guide.description': 'Dessiner des plans 2D avec l’agent',
   'frame.title': 'Plan CadCraft',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<CadcraftKey, string>
 
 /** German dictionary with the same keys. */
@@ -49,6 +59,8 @@ export const de = {
   'guide.title': 'CadCraft',
   'guide.description': '2D-Zeichnungen mit dem Agenten erstellen',
   'frame.title': 'CadCraft-Zeichnung',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<CadcraftKey, string>
 
 /** Russian dictionary with the same keys. */
@@ -57,6 +69,8 @@ export const ru = {
   'guide.title': 'CadCraft',
   'guide.description': 'Создавайте 2D-чертежи вместе с агентом',
   'frame.title': 'Чертёж CadCraft',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<CadcraftKey, string>
 
 /** Portuguese dictionary with the same keys. */
@@ -65,6 +79,8 @@ export const pt = {
   'guide.title': 'CadCraft',
   'guide.description': 'Desenhe plantas 2D com o agente',
   'frame.title': 'Desenho do CadCraft',
+  'factory.label': 'AtomLine 3D',
+  'factory.title': 'AtomLine 3D factory',
 } satisfies Record<CadcraftKey, string>
 
 /** Locale namespace of this plugin. */
