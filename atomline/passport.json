@@ -10,100 +10,334 @@
   },
   "stages": {
     "research": {
-      "status": "done",
-      "owner": "tavily-research",
-      "placeholder": false,
+      "status": "placeholder",
+      "owner": "teammate-research",
+      "placeholder": true,
       "data": {
         "material_grade": "PE100-Blend-15R",
-        "standard": "ISO 4427 (non-potable / industrial blend)",
+        "standard": "ISO 4427 / ISO 4065",
         "sdr": 11.0,
         "min_wall_mm": 10.0,
-        "target_wall_mm": 10.28,
         "shrinkage_pct": 2.6,
         "required_tests": [
-          "Hydrostatic pressure test (ISO 1167, 20C / 100h)",
-          "Melt flow rate (MFR, ISO 1133)",
-          "Density & carbon black dispersion (ISO 18553)"
+          "Hydrostatic pressure test (20C / 100h, simulated)",
+          "Melt flow rate (MFR)",
+          "Density & carbon black dispersion"
         ],
-        "engine": "tavily",
-        "search_depth": "advanced",
-        "retrieved_at": "2026-12-02T13:43:42Z",
-        "queries": [
-          "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065",
-          "ISO 4427 ISO 1167 hydrostatic pressure test MFR carbon black dispersion PE100-Blend-15R pipe extrusion"
-        ],
-        "summary": "The wall thickness of a PN16 HDPE pipe with DN110 and SDR11 is 10.0 mm. This is calculated by dividing the outside diameter (110 mm) by the Standard Dimension Ratio (11). The sources confirm that SDR11 corresponds to PN16, and the nominal wall thickness for DN110 SDR11 is 10.0 mm, rounded to the nearest standard series as per ISO 4427. The sources indicate that ISO 4427 certification involves requirements for piping systems made from polyethylene (PE) for water conveyance, including hydrostatic pressure testing at 20\u00b0C and 80\u00b0C, melt flow rate (MFR) validation, and carbon black dispersion verification. ISO 1167 is a test method used to measure the pressure a pipe can withstand, but the pass/fail criteria depend on the referenced product standard, such as ISO 4427. For PE100 pipes, the technical data sheet specifies compliance with ISO 4427 and ISO 1167 for hydrostatic strength at 20\u00b0C and 80\u00b0C, with specific values for pressure resistance. The sources do not provide a definitive answer regarding specific MFR values for PE100 compounds.",
         "citations": [
-          "HDPE pipe specifications iso 4427 - Puhui Industry \u2014 https://www.phtopindustry.com/hdpe-pipe-specifications-iso-4427",
-          "HDPE Pipe Sizes Chart: Complete DN20 to DN2000mm Reference for Engineers and Buyers \u2014 https://spiralpipe.goldsupplier.com/blog/38469.html",
-          "Manufacturing And Inspection Standards For HDPE Pipes - News - News \u2014 https://www.worldironsteel.com/news/manufacturing-and-inspection-standards-for-hdp-85268334.html",
-          "Tama\u00f1os de tuber\u00eda HDPE, tabla SDR y PN (DN20\u2013DN1600): C\u00f3mo elegir | IFAN \u2014 https://www.ifanholding.com/es/news/hdpe-pipe-sizes",
-          "HDPE Pipe Size Chart \u2014 OD, SDR, Wall Thickness & Weight \u2014 https://hdpefactory.com/resources/hdpe-pipe-dimensions",
-          "ISO 4427 Certification | Lawful Journey \u2014 https://www.lawfuljourney.com/iso-4427.html"
-        ],
-        "sources": [
-          {
-            "title": "HDPE pipe specifications iso 4427 - Puhui Industry",
-            "url": "https://www.phtopindustry.com/hdpe-pipe-specifications-iso-4427",
-            "snippet": "2. Wall thickness and SDR\n\nStandard dimension ratio (SDR) = outer diameter/wall thickness, common series:\n\n|  |  |\n --- |\n| SDR Value | Nominal pressure (PN) |\n| SDR11 | PN16 |\n| SDR17 | PN10 |\n| SDR21 | PN8 |\n\nWall thickness tolerance requirement: +0.2emax (maximum deviation does not exceed 20% of the nominal value)\n\n## Mechanical performance indicators\n\n1. Short-term performance test\n\nLongitudinal shrinkage (110\u00b0C): \u22643% (ISO 2505)\n\nElongation at break: \u2265350% (ISO 6259-1)\n\nResistance to rapid crack propagation (RCP): Pass S4 test (PE100 requirement)\n\n2. Long-term hydrostatic strength\n\nPass IS",
-            "score": 0.7341,
-            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
-          },
-          {
-            "title": "HDPE Pipe Sizes Chart: Complete DN20 to DN2000mm Reference for Engineers and Buyers",
-            "url": "https://spiralpipe.goldsupplier.com/blog/38469.html",
-            "snippet": "### Standard Dimension Ratio (SDR)\n\nSDR equals OD divided by minimum wall thickness. A lower SDR means a thicker wall and higher pressure rating. SDR 11 is thick-wall, high-pressure pipe. SDR 41 is thin-wall, low-pressure pipe.\n\n### Pressure Rating (PN)\n\nPN stands for Pressure Nominal and is expressed in bar. PE100 pipe at SDR 11 is rated PN16, or approximately 16 bar working pressure at 20\u00b0C.\n\n### Wall Thickness\n\nWall thickness is calculated from OD and SDR. For DN110 SDR 11 pipe, wall thickness equals 110 \u00f7 11 = 10.0mm.\n\n## Standard PE100 Pipe Chart: DN20 to DN2000mm\n\nThe table below summari",
-            "score": 0.6936,
-            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
-          },
-          {
-            "title": "Manufacturing And Inspection Standards For HDPE Pipes - News - News",
-            "url": "https://www.worldironsteel.com/news/manufacturing-and-inspection-standards-for-hdp-85268334.html",
-            "snippet": "ISO 4427:2019This standard applies to HDPE pipes for water supply, specifying requirements for materials, dimensions, performance, and testing methods. It mandates that pipes use high-density polyethylene raw materials of PE80 or PE100 grades, with the Melt Flow Rate (MFR) meeting specific ranges. The outer diameter and wall thickness tolerances must comply with the design of the SDR (Standard Dimension Ratio) series. For example, SDR11 corresponds to the pressure class PN16 (1.6MPa), and SDR17 corresponds to PN10 (1.0MPa).",
-            "score": 0.6898,
-            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
-          },
-          {
-            "title": "Tama\u00f1os de tuber\u00eda HDPE, tabla SDR y PN (DN20\u2013DN1600): C\u00f3mo elegir | IFAN",
-            "url": "https://www.ifanholding.com/es/news/hdpe-pipe-sizes",
-            "snippet": "Accesorio de compresi\u00f3n HDPE de IFAN\n\nAccesorio de compresi\u00f3n HDPE de la gama HDPE de IFAN\n\n## Tabla completa de espesores de pared de HDPE (PE100, por OD y SDR)\n\nLa tabla de SDR a presi\u00f3n anterior indica la clase. Esta tabla indica los mil\u00edmetros. Para cualquier tuber\u00eda de HDPE m\u00e9trica, el espesor de pared es simplemente el OD dividido por el n\u00famero SDR, redondeado a la serie est\u00e1ndar seg\u00fan ISO 4427 / EN 12201 / DIN 8074. As\u00ed, una tuber\u00eda DN110 con SDR11 tiene un espesor nominal de 110 / 11 = 10.0 mm. La siguiente tabla enumera el espesor nominal para los grados SDR que un comprador mayorista",
-            "score": 0.6587,
-            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
-          },
-          {
-            "title": "HDPE Pipe Size Chart \u2014 OD, SDR, Wall Thickness & Weight",
-            "url": "https://hdpefactory.com/resources/hdpe-pipe-dimensions",
-            "snippet": "HDPE Pipe Size Chart technical specifications\n\n| Source | ISO 4427-2:2007, Table 2 (wall thicknesses) |\n| Size range | DN16 to DN2000 nominal outside diameter |\n| SDR series | 41, 33, 26, 21, 17, 13.6, 11, 9, 7.4 |\n| Pressure basis | PN at 20 \u00b0C, C = 1.25, PE100 (MRS 10 MPa) |\n| Wall tolerance | ISO 11922-1 grade V: (0.1 emin + 0.1) mm rounded up |\n| Density for mass | 0.955 g/cm\u00b3 (PE100 compound) |\n\n## Minimum wall thickness by nominal size and SDR\n\nMinimum wall thickness emin in mm, ISO 4427-2:2007 Table 2. A dash means the standard does not list that SDR for that size. [...] ## Frequently a",
-            "score": 0.6516,
-            "query": "ISO 4427 PE100 HDPE pipe DN110 SDR11 PN16 wall thickness tolerance ISO 4065"
-          },
-          {
-            "title": "ISO 4427 Certification | Lawful Journey",
-            "url": "https://www.lawfuljourney.com/iso-4427.html",
-            "snippet": "ISO 4427 specifies requirements for piping systems made from polyethylene (PE) intended for human consumption water conveyance, raw water, and general pressure drainage. Our technical team assists in establishing in-house laboratory controls and third-party NABL test verification.\n\n Covers PE 40, PE 63, PE 80, and PE 100 polyethylene raw materials\n Hydrostatic pressure testing at 20\u00b0C and 80\u00b0C (100h / 1000h resistance)\n Oxidation Induction Time (OIT) & Carbon black dispersion verification\n Mandatory qualification for Jal Jeevan Mission, smart cities, and export tenders\n\nStart ISO 4427 Pipe Cer",
-            "score": 0.6195,
-            "query": "ISO 4427 ISO 1167 hydrostatic pressure test MFR carbon black dispersion PE100-Blend-15R pipe extrusion"
-          }
-        ],
-        "errors": []
+          "[placeholder: attach Feynman/Tavily ISO 4427 citations]"
+        ]
       }
     },
     "cad": {
-      "status": "placeholder",
-      "owner": "teammate-cadcraft",
-      "placeholder": true,
+      "status": "done",
+      "owner": "solidcraft",
+      "placeholder": false,
       "data": {
-        "dxf_path": "[placeholder: tooling_110mm_sdr11.dxf]",
-        "pipe_od_mm": 110.0,
-        "nominal_wall_mm": 10.0,
-        "die_outer_diameter_mm": 123.2,
-        "mandrel_diameter_mm": 100.2,
-        "die_mandrel_gap_mm": 11.5,
-        "vacuum_sizing_sleeve_id_mm": 112.86,
+        "tool": "solidcraft",
+        "cad_file_path": "flange-agent/flange_runs/FL-20261202-142446-0e73/FL-20261202-142446-0e73-reference.dxf",
+        "dxf_path": "flange-agent/flange_runs/FL-20261202-142446-0e73/FL-20261202-142446-0e73-reference.dxf",
+        "dxf_mtime": 1796223179043873090,
+        "part_type": "plate",
+        "part": {
+          "name": "FL-DN100-PN16-blind",
+          "source_dxf": "FL-20261202-142446-0e73-reference.dxf",
+          "thickness_mm": 22.0,
+          "outline": [
+            [
+              110.0,
+              0.0
+            ],
+            [
+              109.39740849051006,
+              11.49813095944188
+            ],
+            [
+              107.59623608071863,
+              22.870285989953526
+            ],
+            [
+              104.61621679246689,
+              33.991869381244214
+            ],
+            [
+              100.4900003406861,
+              44.74103073833802
+            ],
+            [
+              95.26279441628826,
+              54.99999999999999
+            ],
+            [
+              88.99186938124421,
+              64.65637775217205
+            ],
+            [
+              81.74593080251337,
+              73.60436669947441
+            ],
+            [
+              73.60436669947441,
+              81.74593080251337
+            ],
+            [
+              64.65637775217205,
+              88.99186938124421
+            ],
+            [
+              55.000000000000014,
+              95.26279441628824
+            ],
+            [
+              44.74103073833804,
+              100.49000034068608
+            ],
+            [
+              33.99186938124422,
+              104.61621679246689
+            ],
+            [
+              22.870285989953516,
+              107.59623608071863
+            ],
+            [
+              11.49813095944188,
+              109.39740849051006
+            ],
+            [
+              3.116046393706389e-14,
+              110.0
+            ],
+            [
+              -11.498130959441866,
+              109.39740849051007
+            ],
+            [
+              -22.870285989953526,
+              107.59623608071863
+            ],
+            [
+              -33.99186938124421,
+              104.6162167924669
+            ],
+            [
+              -44.741030738338004,
+              100.49000034068611
+            ],
+            [
+              -54.99999999999998,
+              95.26279441628826
+            ],
+            [
+              -64.65637775217203,
+              88.99186938124421
+            ],
+            [
+              -73.60436669947437,
+              81.74593080251339
+            ],
+            [
+              -81.74593080251334,
+              73.60436669947443
+            ],
+            [
+              -88.99186938124421,
+              64.65637775217206
+            ],
+            [
+              -95.26279441628826,
+              54.99999999999999
+            ],
+            [
+              -100.49000034068611,
+              44.741030738338004
+            ],
+            [
+              -104.61621679246689,
+              33.99186938124423
+            ],
+            [
+              -107.59623608071863,
+              22.870285989953526
+            ],
+            [
+              -109.39740849051007,
+              11.498130959441863
+            ],
+            [
+              -110.0,
+              6.232092787412778e-14
+            ],
+            [
+              -109.39740849051007,
+              -11.498130959441836
+            ],
+            [
+              -107.59623608071863,
+              -22.870285989953498
+            ],
+            [
+              -104.6162167924669,
+              -33.9918693812442
+            ],
+            [
+              -100.4900003406861,
+              -44.741030738338026
+            ],
+            [
+              -95.26279441628827,
+              -54.99999999999998
+            ],
+            [
+              -88.99186938124421,
+              -64.65637775217203
+            ],
+            [
+              -81.74593080251337,
+              -73.60436669947441
+            ],
+            [
+              -73.60436669947443,
+              -81.74593080251334
+            ],
+            [
+              -64.65637775217206,
+              -88.99186938124421
+            ],
+            [
+              -55.00000000000005,
+              -95.26279441628822
+            ],
+            [
+              -44.741030738338104,
+              -100.49000034068605
+            ],
+            [
+              -33.99186938124423,
+              -104.61621679246689
+            ],
+            [
+              -22.870285989953576,
+              -107.59623608071861
+            ],
+            [
+              -11.498130959441966,
+              -109.39740849051006
+            ],
+            [
+              -2.0206672185931328e-14,
+              -110.0
+            ],
+            [
+              11.498130959441829,
+              -109.39740849051007
+            ],
+            [
+              22.87028598995354,
+              -107.59623608071861
+            ],
+            [
+              33.99186938124419,
+              -104.6162167924669
+            ],
+            [
+              44.741030738337976,
+              -100.49000034068612
+            ],
+            [
+              55.000000000000014,
+              -95.26279441628824
+            ],
+            [
+              64.65637775217202,
+              -88.99186938124423
+            ],
+            [
+              73.60436669947443,
+              -81.74593080251334
+            ],
+            [
+              81.74593080251339,
+              -73.6043666994744
+            ],
+            [
+              88.99186938124421,
+              -64.65637775217206
+            ],
+            [
+              95.26279441628827,
+              -54.999999999999964
+            ],
+            [
+              100.4900003406861,
+              -44.74103073833802
+            ],
+            [
+              104.61621679246689,
+              -33.99186938124424
+            ],
+            [
+              107.59623608071863,
+              -22.870285989953487
+            ],
+            [
+              109.39740849051006,
+              -11.498130959441875
+            ]
+          ],
+          "cutouts": [],
+          "holes": [
+            {
+              "cx": 83.149,
+              "cy": 34.442,
+              "r": 9.0
+            },
+            {
+              "cx": 34.442,
+              "cy": 83.149,
+              "r": 9.0
+            },
+            {
+              "cx": -34.442,
+              "cy": 83.149,
+              "r": 9.0
+            },
+            {
+              "cx": -83.149,
+              "cy": 34.442,
+              "r": 9.0
+            },
+            {
+              "cx": -83.149,
+              "cy": -34.442,
+              "r": 9.0
+            },
+            {
+              "cx": -34.442,
+              "cy": -83.149,
+              "r": 9.0
+            },
+            {
+              "cx": 34.442,
+              "cy": -83.149,
+              "r": 9.0
+            },
+            {
+              "cx": 83.149,
+              "cy": -34.442,
+              "r": 9.0
+            }
+          ],
+          "bbox_mm": [
+            -110.0,
+            -110.0,
+            110.0,
+            110.0
+          ],
+          "volume_mm3": 789977.8
+        },
         "bom": [
-          "Die head bushing 123.2 mm",
-          "Mandrel pin 100.2 mm",
-          "Vacuum calibration sleeve 112.86 mm"
+          "FL-DN100-PN16-blind: 220 x 220 x 22 mm, 8 holes, 0 cut-outs, 789978 mm3"
         ]
       }
     },
@@ -116,21 +350,13 @@
         "passed": true,
         "checks": [
           {
-            "item": "ISO 4065 min wall & SDR 11",
+            "item": "Part geometry loaded",
             "passed": true,
-            "detail": "10.00 mm verified"
-          },
-          {
-            "item": "Die/mandrel draw-down gap",
-            "passed": true,
-            "detail": "11.50 mm (1.15x)"
-          },
-          {
-            "item": "Vacuum sleeve thermal shrinkage",
-            "passed": true,
-            "detail": "112.86 mm (+2.6%)"
+            "detail": "FL-DN100-PN16-blind: 220 x 220 x 22 mm, 8 holes, 0 cut-outs, 789978 mm3"
           }
-        ]
+        ],
+        "feedback": null,
+        "note": "ISO 4065 pipe checks do not apply to a plate part."
       }
     },
     "process_planner": {
@@ -154,5 +380,5 @@
       "data": null
     }
   },
-  "updated_at": "2026-12-02T13:43:45Z"
+  "updated_at": "2026-12-02T14:59:50Z"
 }

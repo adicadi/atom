@@ -1,8 +1,26 @@
 # Atom
 
-Atom (`atom`) is an open-source, plugin-based agent harness adapted from [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
+**From Spec to Production** — Atom (`atom`) is an open-source, plugin-based AI agent platform and manufacturing workbench (**AtomLine**) built for the **Accel AI Innovate: Berlin - Hackathon** (2 December, Factory Berlin Mitte, set by Accel).
 
-It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
+Atom connects open models served on **Nebius Token Factory** with modular engineering tools so an order moves end-to-end across **Research → 2D/3D CAD (CadCraft & SolidCraft) → Design Check → Process Planning → Trial & QA → Live 3D Production → Learning** inside one unified Material Passport.
+
+- **Website:** https://atomline.vercel.app
+- **Web App Preview:** https://atom-app-woad.vercel.app
+- **Live 3D Factory Twin:** https://atomline.vercel.app/factory
+
+## Built for Accel AI Innovate: Berlin - Hackathon
+
+- **Event:** Accel AI Innovate: Berlin - Hackathon (2 December, Factory Berlin Mitte, Rheinsberger Str. 76/77, 10115 Berlin)
+- **Focus:** Industrial AI agents from customer specification and CAD drafting to automated engineering checks, recipe optimization, and live 3D production-line monitoring using open models on Nebius Token Factory.
+
+## Architecture
+
+Atom is built on an **everything-is-a-plugin** architecture powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
+
+- **Atom Workbench (`apps/web`, `apps/cli`)** — Multi-agent chat, session history, tool sandboxing, and right-sidebar CAD + factory views.
+- **2D & 3D CAD (`packages/experimental/cadcraft`, `packages/experimental/solidcraft`)** — Interactive 2D DXF drafting and parametric 3D solid modeling directly inside the workspace.
+- **Engineering & Flange Design (`flange-agent/`)** — Standards-checked mechanical design runs with deterministic calculations, reports, and CAD handoff.
+- **AtomLine 3D Factory (`atomline/`)** — 7-stage Material Passport pipeline, ISO 4065 / ISO 4427 extrusion engineering, 3D point-cloud anomaly inspection, and live Three.js factory visualization.
 
 ## AtomLine
 
@@ -54,18 +72,19 @@ pnpm run build
 pnpm atom web
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm atom web` starts the Web UI at `http://127.0.0.1:3080` using those built artifacts without rebuilding and opens it in your default browser for a local launch. Pass `--no-open` to run the server without opening a browser. See the [Web UI guide](docs/user/guide/index.md).
+`pnpm run build` prepares the repository artifacts. `pnpm atom web` starts the Web UI at `http://127.0.0.1:3080` and opens it in your default browser. Pass `--no-open` to run the server without opening a browser. See the [Web UI guide](docs/user/guide/index.md).
 
-You can also run one-off headless tasks from source (requires `DEEPSEEK_API_KEY` or a configured model provider):
+To launch the local AtomLine 3D Factory bridge alongside the workbench:
+
+```sh
+pnpm run atomline
+```
+
+You can also run one-off headless tasks from source with your configured model provider API key:
 
 ```sh
 pnpm atom --profile headless "your task"
 ```
-
-## Branding and package naming
-
-- **User-facing product & CLI:** Branded as **Atom** with the `atom` CLI command (`pnpm atom …` / `atom …`). The `dsh` command remains available as a compatibility alias.
-- **Internal packages:** Workspace packages currently keep their internal `@deepseek-ai/dsh-*` scopes and the DeepSeek LLM API provider intact to preserve monorepo, native addon, and build stability.
 
 ## Development
 
@@ -80,8 +99,13 @@ This repository is maintained in **English only** for AI agents and documentatio
 - Do not read Chinese files or Chinese documentation (`README.zh.md`, `*.zh.md`).
 - Do not create, edit, or maintain Chinese READMEs or Chinese documentation.
 
-## License and attribution
+## License
 
-[MIT](LICENSE) — based on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) by DeepSeek AI.
+[MIT](LICENSE)
 
-Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Credits
+
+- Built upon [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) by DeepSeek AI.
+- Powered by [Cordis](https://github.com/cordiverse/cordis) for spatiotemporal plugin composability.
+- Integrates [SolidCraft](https://github.com/tangency-labs/solidcraft) for parametric 3D CAD and CadCraft for 2D DXF drafting.
+- Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
