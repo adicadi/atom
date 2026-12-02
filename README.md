@@ -4,6 +4,38 @@ Atom (`atom`) is an open-source, plugin-based agent harness adapted from [DeepSe
 
 It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
 
+## AtomLine
+
+**AtomLine is a team of AI agents that take a factory's new order from spec to stable production**: they research the standard, draft the 2D drawing in CadCraft, build the 3D part in SolidCraft, tune the recipe and run the line, with a person approving each step. It runs in Atom.
+
+Website: [atomline.vercel.app](https://atomline.vercel.app) · Hosted Atom: [atom-app-woad.vercel.app](https://atom-app-woad.vercel.app)
+
+### 1. Order to drawing
+
+You describe the part in the chat. The agent drafts it in CadCraft, live in the sidebar, and saves it as a DXF.
+
+![Atom chat beside CadCraft, showing the agent's 120 × 80 mm mounting plate with a centre bore and four corner holes](atomline/website/public/product/1-cadcraft-2d-drawing.png)
+
+### 2. Drawing to 3D part
+
+The same agent brings the drawing into SolidCraft and builds the solid part on an editable timeline.
+
+![SolidCraft showing the extruded 3D mounting plate with its bore and holes, the model browser and the history timeline](atomline/website/public/product/2-solidcraft-3d-part.png)
+
+### 3. Recipe to production
+
+AtomLine takes the approved recipe to the line and watches it: wall thickness, haul-off speed, scrap and resin saved.
+
+![Atom chat beside the AtomLine 3D factory dashboard with the extrusion line, wall thickness, haul-off speed, good and scrap counts and resin saved](atomline/website/public/product/3-atomline-3d-factory.png)
+
+### 4. The line simulation
+
+An HDPE pipe extrusion line with a seven-stage Material Passport (research, CAD, design check, planner, trial, production, learning) and human approval gates. It also runs entirely in the browser on the website.
+
+![AtomLine line simulation: 3D extrusion line, Material Passport with the Gate 1 approval, alerts, activity log, wall thickness, haul-off speed, good and scrap counts and the ISO 4065 wall tolerance band](atomline/screenshots/4-atomline-line-simulation.png)
+
+The factory line and its data are simulated. Run it locally with `pnpm atomline`, which starts the factory bridge and dashboard at `http://127.0.0.1:8765` and Atom at `http://127.0.0.1:3080` ([details](atomline/README.md)).
+
 ## Status
 
 Atom is under active development and iterating rapidly. **Breaking changes may occur between versions.**
