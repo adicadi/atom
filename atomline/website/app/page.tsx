@@ -10,7 +10,7 @@ import { Button, Label, SectionHead } from "@/components/ui";
 // Shape of one entry in content/evals.json. Missing or null values render as "Results updating".
 type Eval = { setup: string; risksCaught?: string | number | null; costPerRun?: string | number | null; latency?: string | number | null };
 
-const { hero, problem, how, live, market, proof, openModels, responsible, team, footer } = site;
+const { hero, intro, problem, how, live, market, proof, openModels, responsible, team, footer } = site;
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function Home() {
@@ -73,6 +73,14 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Intro statement */}
+        <section id="intro" aria-labelledby="intro-title" className="wrap pt-20 md:pt-28">
+          <Label className="text-muted">{intro.label}</Label>
+          <h2 id="intro-title" className="mt-6 max-w-[30ch] text-[clamp(1.75rem,1rem+2.6vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.035em] text-balance">
+            {intro.statement}
+          </h2>
         </section>
 
         {/* Problem */}

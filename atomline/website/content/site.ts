@@ -49,6 +49,12 @@ export const site = {
     ],
   },
 
+  intro: {
+    label: "What AtomLine is",
+    statement:
+      "AtomLine gives a manufacturer one source of truth, from the customer's order to the last metre off the line. When designs change or demand shifts, its agents update the process, so plants produce faster and at lower cost.",
+  },
+
   problem: {
     label: "The problem",
     heading: "New orders start slow, run heavy and fail late.",
