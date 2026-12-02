@@ -23,6 +23,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 
 try:
@@ -384,154 +385,13 @@ class AtomLineController:
             }
 
 
-DASHBOARD_HTML = """<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AtomLine — Live Factory Telemetry</title>
-  <style>
-    :root { color-scheme: dark; --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --ok: #3fb950; --warn: #d29922; --crit: #f85149; }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); max-width: 1080px; margin-inline: auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-    h1 { margin: 0; font-size: 20px; font-weight: 600; }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--card); color: var(--muted); }
-    .badge strong { color: var(--text); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-    .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .value { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    .panel h2 { margin: 0 0 12px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--warn); background: rgba(210,153,34,0.1); }
-    .alert.critical { border-left-color: var(--crit); background: rgba(248,81,73,0.12); }
-    .alert-title { font-weight: 600; font-size: 13px; }
-    .alert-rec { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    button { background: #21262d; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: #1f6feb; border-color: #388bfd; }
-    button.danger { background: rgba(248,81,73,0.18); border-color: var(--crit); color: #ffb3ad; }
-    .ok { color: var(--ok); }
-    .muted { color: var(--muted); font-size: 13px; }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>AtomLine — HDPE Pipe Factory Digital Twin</h1>
-    <div class="badges">
-      <span class="badge">Simulator: <strong id="sim">-</strong></span>
-      <span class="badge">Order: <strong id="order">-</strong></span>
-      <span class="badge">Mode: <strong id="mode">-</strong></span>
-      <span class="badge">Robot: <strong id="robot">-</strong></span>
-    </div>
-  </header>
+DASHBOARD_PATH = Path(__file__).resolve().parents[3] / "dashboard.html"
 
-  <section class="grid">
-    <div class="card">
-      <div class="label">Wall Thickness (Ultrasonic)</div>
-      <div class="value"><span id="wall">-</span> mm</div>
-      <div class="sub">Target: <span id="targetWall">-</span> mm | ISO Min: <span id="minWall">-</span> mm</div>
-    </div>
-    <div class="card">
-      <div class="label">Haul-Off Speed</div>
-      <div class="value"><span id="speed">-</span> m/min</div>
-      <div class="sub">Screw: <span id="rpm">-</span> RPM | Load: <span id="load">-</span>%</div>
-    </div>
-    <div class="card">
-      <div class="label">Production (Good / Scrap)</div>
-      <div class="value"><span id="good" class="ok">0</span> / <span id="scrap">0</span></div>
-      <div class="sub">Total: <span id="total">0</span> segments | Ovality: <span id="ovality">-</span> mm</div>
-    </div>
-    <div class="card">
-      <div class="label">Resin Saved</div>
-      <div class="value ok"><span id="resinKg">0</span> kg</div>
-      <div class="sub">Savings: $<span id="resinUsd">0.00</span></div>
-    </div>
-  </section>
 
-  <section class="panel">
-    <h2>Live Alerts &amp; Recommendations</h2>
-    <div id="alerts"><div class="muted">All parameters within ISO tolerance.</div></div>
-  </section>
-
-  <section class="panel">
-    <h2>Operator &amp; Demo Controls</h2>
-    <div class="controls">
-      <button onclick="cmd({action:'inject_fault', wall_drift_mm:0.85})">Inject Wall Drift (+0.85 mm)</button>
-      <button class="primary" onclick="cmd({action:'set_haul_off_speed', value:1.28, approved:true})">Approve Haul-Off Fix (1.28 m/min)</button>
-      <button class="danger" onclick="cmd({action:'inject_fault', defect:'surface_bubble'})">Inject Surface Defect</button>
-      <button class="danger" onclick="cmd({action:'reject_part', approved:true})">Robot Reject to Scrap</button>
-      <button onclick="cmd({action:'clear_fault'})">Clear Faults</button>
-      <button onclick="changeover160()">Changeover → 160 mm</button>
-      <button onclick="cmd({action:'set_mode', mode:'closed_loop'})">Mode: Closed Loop</button>
-      <button onclick="cmd({action:'set_mode', mode:'advisory'})">Mode: Advisory</button>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Live AI &amp; Operator Activity Log</h2>
-    <div id="activity"><div class="muted">Waiting for Atom or operator actions…</div></div>
-  </section>
-
-  <script>
-    async function cmd(body) {
-      await fetch('/command', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
-      refresh();
-    }
-    async function changeover160() {
-      await fetch('/recipe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({
-        order_id: 'ORD-160-PN16', outer_diameter_mm: 160, nominal_wall_mm: 14.55, target_wall_mm: 14.94, screw_rpm: 75.5, haul_off_speed_m_per_min: 0.81
-      })});
-      refresh();
-    }
-    async function refresh() {
-      try {
-        const d = await (await fetch('/telemetry')).json();
-        document.getElementById('sim').textContent = d.simulator;
-        document.getElementById('order').textContent = d.order_id;
-        document.getElementById('mode').textContent = d.mode;
-        document.getElementById('robot').textContent = d.live.robot_action;
-        document.getElementById('wall').textContent = d.live.measured_wall_mm;
-        document.getElementById('targetWall').textContent = d.spec.target_wall_mm;
-        document.getElementById('minWall').textContent = d.spec.nominal_wall_mm;
-        document.getElementById('speed').textContent = d.live.haul_off_speed_m_per_min;
-        document.getElementById('rpm').textContent = d.live.screw_rpm;
-        document.getElementById('load').textContent = d.live.motor_load_pct;
-        document.getElementById('good').textContent = d.counters.good_segments;
-        document.getElementById('scrap').textContent = d.counters.scrap_segments;
-        document.getElementById('total').textContent = d.counters.total_segments;
-        document.getElementById('ovality').textContent = d.live.measured_ovality_mm;
-        document.getElementById('resinKg').textContent = d.counters.resin_saved_kg;
-        document.getElementById('resinUsd').textContent = d.counters.resin_saved_usd.toFixed(2);
-        const alertsEl = document.getElementById('alerts');
-        if (!d.alerts.length) {
-          alertsEl.innerHTML = '<div class="muted">All parameters within ISO tolerance.</div>';
-        } else {
-          alertsEl.innerHTML = d.alerts.map(a =>
-            `<div class="alert ${a.severity}"><div class="alert-title">[${a.code}] ${a.message}</div><div class="alert-rec">Recommendation: ${a.recommendation}</div></div>`
-          ).join('');
-        }
-        const actEl = document.getElementById('activity');
-        const log = d.activity_log || [];
-        if (!log.length) {
-          actEl.innerHTML = '<div class="muted">Waiting for Atom or operator actions…</div>';
-        } else {
-          actEl.innerHTML = log.map(e =>
-            `<div class="sub" style="padding:4px 0;border-bottom:1px solid var(--border)"><strong style="color:${e.source === 'atom' ? 'var(--accent)' : 'var(--text)'}">[${e.time}] [${e.source.toUpperCase()}]</strong> ${e.message}</div>`
-          ).join('');
-        }
-      } catch (e) {}
-    }
-    refresh();
-    setInterval(refresh, 1000);
-  </script>
-</body>
-</html>
-"""
+def load_dashboard_html() -> str:
+    if DASHBOARD_PATH.is_file():
+        return DASHBOARD_PATH.read_text(encoding="utf-8")
+    return "<!doctype html><html><body><h1>AtomLine bridge running</h1><p>dashboard.html not found.</p></body></html>"
 
 
 def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
@@ -557,7 +417,7 @@ def make_handler(ctrl: AtomLineController) -> type[BaseHTTPRequestHandler]:
 
         def do_GET(self) -> None:
             if self.path in ("/", "/index.html"):
-                self._send_html(200, DASHBOARD_HTML)
+                self._send_html(200, load_dashboard_html())
             elif self.path == "/telemetry":
                 self._send_json(200, ctrl.get_telemetry())
             elif self.path == "/shift-report":

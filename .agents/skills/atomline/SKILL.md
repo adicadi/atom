@@ -21,7 +21,7 @@ Use this workflow whenever the user mentions an HDPE pipe order, extrusion line 
 
 ### Step 1 & 2 — Calculate ISO design, CAD tooling, and starting recipe
 ```sh
-python3 atomline/pipe_engineering.py --od 110 --pressure 16 --life 50 --cost-reduction 10
+python3 /Users/adicadi/Aditya/Projects/deepseek-harness/atomline/pipe_engineering.py --od 110 --pressure 16 --life 50 --cost-reduction 10
 ```
 Flags: `--od <mm>`, `--pressure <bar>`, `--life <years>`, `--cost-reduction <pct>`, `--crack-resistant`, `--no-recycled`.
 
