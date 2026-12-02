@@ -219,3 +219,18 @@ def test_uncertain_safety_field_is_asked_back():
     r = intake.validate({**base, "uncertain_fields": ["pn", "quantity"]})
     assert not r["complete"] and [q["field"] for q in r["questions"]] == ["pn"]
     assert intake.validate(base)["complete"]
+
+
+def test_asked_safety_field_needs_user_answer():
+    rid = store.new_run("DN150 PN40 steam")["run_id"]
+    base = {"dn": 150, "pn": 40, "design_pressure_bar": 40, "medium": "saturated steam"}
+    first = workflow.set_intake(rid, base)
+    assert [q["field"] for q in first["questions"]] == ["design_temperature_c"]
+    guessed = workflow.set_intake(rid, {**base, "design_temperature_c": 250})
+    assert guessed.get("rejected") and not guessed["complete"]
+    assert store.load(rid)["intake"].get("design_temperature_c") is None
+    answered = workflow.set_intake(rid, {**base, "design_temperature_c": 255, "user_answers": {"design_temperature_c": "max 255 C"}})
+    assert answered["complete"]
+    prov = store.load(rid)["intake"]["provenance"]
+    assert prov["design_temperature_c"] == {"source": "user_answer", "quote": "max 255 C"}
+    assert prov["dn"] == {"source": "request"}

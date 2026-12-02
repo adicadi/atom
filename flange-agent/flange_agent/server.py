@@ -35,8 +35,10 @@ WORKFLOW
            cut off or blurred in uncertain_fields (it will be asked back). Then call submit_intake. When the
            user confirms an uncertain value, remove it from uncertain_fields.
            Give the user the dashboard_url once, as a link, so they can open it in the sidebar browser.
-2 CLARIFY  If submit_intake returns questions, ask them all in one message and stop. When the user answers,
-           call submit_intake again with the merged fields.
+2 CLARIFY  If submit_intake returns questions, ask them all in one message and END YOUR TURN. When the user
+           answers, call submit_intake again with the merged fields plus user_answers {field: "<user's words>"}
+           for every answered question. Never fill an asked field yourself (not from steam tables, past designs
+           or typical values); the tool rejects it. If no user can answer (headless run), finalize as NEEDS_HUMAN.
 3 COMPANY  search_company_docs for similar past designs, material/stock/rules, supplier prices.
            lookup_material(grade, T) for every candidate grade.
 4 RESEARCH lookup_standard_dimensions(dn, pn) for the EN 1092-1 Type 05 row, the EN 1514-1 gasket,
@@ -94,7 +96,9 @@ def start_flange_run(request_text: str, input_source: str = "text") -> dict:
 @mcp.tool()
 def submit_intake(run_id: str, fields: dict) -> dict:
     """Validate the extracted intake. Returns the questions to ask the user if safety-critical inputs
-    (pressure/PN, temperature, DN, medium) are missing. Call again after the user answers."""
+    (pressure/PN, temperature, DN, medium) are missing. Call again after the user answers, adding
+    user_answers {field: "<the user's own words>"} for each answered question; asked fields without a user
+    answer are rejected."""
     result = workflow.set_intake(run_id, fields)
     result["next_step"] = (
         "Ask the user these questions in one message and wait for the answers." if result["questions"] else "Intake complete. Search company docs and look up standard dimensions."

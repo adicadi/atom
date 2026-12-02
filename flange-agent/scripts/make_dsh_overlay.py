@@ -77,6 +77,12 @@ def main() -> None:
 
 - id: ui-sidebar-browser
   disabled: false
+
+# Nemotron on Nebius is the default model (the claude-test / local-test overlays override this).
+- id: agent-default-model
+  config:
+    provider: nebius-tf
+    model: {model}
 """
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(text, encoding="utf-8")

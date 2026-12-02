@@ -9,12 +9,44 @@ from .spec import diff
 
 
 def set_intake(run_id: str, fields: dict) -> dict:
-    result = intake.validate(fields)
+    """Validate and store the intake.
 
-    def _apply(run: dict) -> None:
-        run["intake"] = result["intake"]
-        run["intake_check"] = {k: result[k] for k in ("complete", "questions", "assumptions", "suggestions")}
-        run["status"] = store.STATUS_IN_PROGRESS if result["complete"] else store.STATUS_NEEDS_INPUT
+    A safety-critical field that an earlier call asked the user for may only be filled together with
+    `user_answers[field]` (the user's own words). Otherwise the call is rejected: the model must end its
+    turn and wait, never fill an asked field from its own assumption, a past design or a steam table.
+    """
+    run = store.load(run_id)
+    fields = dict(fields or {})
+    user_answers = {k: str(v).strip() for k, v in (fields.pop("user_answers", None) or {}).items() if str(v).strip()}
+    asked = {q["field"] for q in ((run.get("intake_check") or {}).get("questions") or [])} & set(intake.SAFETY_CRITICAL_FIELDS)
+    provenance = dict((run.get("intake") or {}).get("provenance") or {})
+    unconfirmed = [f for f in sorted(asked) if fields.get(f) is not None and f not in user_answers]
+    if unconfirmed:
+        return {
+            "intake": run.get("intake") or {},
+            "complete": False,
+            "rejected": True,
+            "error": (
+                f"{unconfirmed} were asked of the user and may only be filled with the user's answer: pass user_answers "
+                "{field: \"<the user's own words>\"}. Do not assume them (not from steam tables, past designs or typical values). "
+                "End your turn with the question and wait for the user; with no user available, finalize as NEEDS_HUMAN."
+            ),
+            "questions": (run.get("intake_check") or {}).get("questions") or [],
+            "assumptions": [],
+            "suggestions": {},
+        }
+    for f, quote in user_answers.items():
+        provenance[f] = {"source": "user_answer", "quote": quote}
+    result = intake.validate(fields)
+    for f in intake.SAFETY_CRITICAL_FIELDS:
+        if result["intake"].get(f) is not None and f not in provenance:
+            provenance[f] = {"source": "request"}
+    result["intake"]["provenance"] = provenance
+
+    def _apply(r: dict) -> None:
+        r["intake"] = result["intake"]
+        r["intake_check"] = {k: result[k] for k in ("complete", "questions", "assumptions", "suggestions")}
+        r["status"] = store.STATUS_IN_PROGRESS if result["complete"] else store.STATUS_NEEDS_INPUT
 
     store.update(run_id, _apply)
     return result
